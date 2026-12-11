@@ -1,0 +1,51 @@
+{
+  "name": "qeed",
+  "version": "0.1.0",
+  "description": "A synchronous, transactional key-value store for Node.js built on SQLite.",
+  "main": "src/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "require": "./src/index.js",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "bench": "node bench/bench.js"
+  },
+  "keywords": [
+    "database",
+    "key-value",
+    "sqlite",
+    "embedded",
+    "kv",
+    "storage",
+    "ttl"
+  ],
+  "author": "Mr. Na3san",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/qeed.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mr-na3san/qeed/issues"
+  },
+  "homepage": "https://github.com/mr-na3san/qeed#readme",
+  "dependencies": {
+    "better-sqlite3": "^11.10.0"
+  }
+}
