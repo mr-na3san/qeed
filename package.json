@@ -1,5 +1,5 @@
 {
-  "name": "qeed",
+  "name": "@na3san/qeed",
   "version": "0.1.0",
   "description": "A synchronous, transactional key-value store for Node.js built on SQLite.",
   "main": "src/index.js",
@@ -47,5 +47,8 @@
   "homepage": "https://github.com/mr-na3san/qeed#readme",
   "dependencies": {
     "better-sqlite3": "^11.10.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

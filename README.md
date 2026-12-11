@@ -5,7 +5,7 @@ A synchronous key-value store for Node.js, built on SQLite. One file, no server,
 Qeed is built and maintained by **Mr. Na3san**.
 
 ```js
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed('app.sqlite', { namespace: 'app' });
 
@@ -18,7 +18,7 @@ db.query().where('name', 'Ada').first();
 ## Install
 
 ```bash
-npm install qeed
+npm install @na3san/qeed
 ```
 
 Requires Node.js 18 or newer. The only runtime dependency is `better-sqlite3`, which ships prebuilt binaries for common platforms.
@@ -26,7 +26,7 @@ Requires Node.js 18 or newer. The only runtime dependency is `better-sqlite3`, w
 ## Quick start
 
 ```js
-const Qeed = require('qeed');
+const Qeed = require('@na3san/qeed');
 
 const db = new Qeed('data.sqlite', {
   namespace: 'default',
@@ -48,7 +48,7 @@ db.close();
 From ESM the same file works, because the package is CommonJS with an exports map:
 
 ```js
-import Qeed from 'qeed';
+import Qeed from '@na3san/qeed';
 ```
 
 ## How it works
@@ -389,7 +389,7 @@ Numbers move with the machine, the value size and the number of keys. `set` in o
 `types/index.d.ts` ships with the package and covers every method, option object and event payload.
 
 ```ts
-import Qeed = require('qeed');
+import Qeed = require('@na3san/qeed');
 
 const db = new Qeed('app.sqlite');
 interface User { name: string; visits: number }
