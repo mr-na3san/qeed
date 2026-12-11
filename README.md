@@ -1,5 +1,7 @@
 # Qeed
 
+[Documentation](https://mr-na3san.github.io/qeed-docs/) | [Source](https://github.com/mr-na3san/qeed) | [npm](https://www.npmjs.com/package/@na3san/qeed)
+
 A synchronous key-value store for Node.js, built on SQLite. One file, no server, no build step. Values are JSON or Buffers, every read is TTL aware, and every write is a prepared statement.
 
 Qeed is built and maintained by **Mr. Na3san**.
@@ -21,7 +23,7 @@ db.query().where('name', 'Ada').first();
 npm install @na3san/qeed
 ```
 
-Requires Node.js 18 or newer. The only runtime dependency is `better-sqlite3`, which ships prebuilt binaries for common platforms.
+Requires Node.js 22 or newer. The only runtime dependency is `better-sqlite3` 13, which is built on N-API, so one prebuilt binary works across Node versions and platforms.
 
 ## Quick start
 
@@ -366,23 +368,23 @@ What Qeed does not do:
 
 ## Performance
 
-`npm run bench` on 100,000 keys of about 200 bytes each, Node 22, SQLite 3.49, one core of a shared container:
+`npm run bench` on 100,000 keys of about 200 bytes each, Node 22, better-sqlite3 13.2.0, SQLite 3.54, one core of a shared container. Median of three runs:
 
 ```
-set (one by one)               100000 ops     3071.5 ms       32557 ops/s
-set (single transaction)       100000 ops     1665.1 ms       60056 ops/s
-get (sequential keys)          100000 ops     1840.0 ms       54347 ops/s
-get (uncached, scattered)       20000 ops      238.7 ms       83801 ops/s
-has                             20000 ops      359.9 ms       55576 ops/s
-query where + limit 1000         1000 ops       17.2 ms       58295 ops/s
-query count (2 filters)          5100 ops       81.2 ms       62838 ops/s
-query sort + project              100 ops       74.4 ms        1345 ops/s
-query prefix count               1111 ops       13.2 ms       84090 ops/s
-keys (full scan)               100000 ops      552.1 ms      181131 ops/s
-export NDJSON                  100000 ops      769.1 ms      130022 ops/s
+set (one by one)               100000 ops     2413.6 ms       41433 ops/s
+set (single transaction)       100000 ops     1359.7 ms       73545 ops/s
+get (sequential keys)          100000 ops     1290.1 ms       77513 ops/s
+get (uncached, scattered)       20000 ops      181.9 ms      109937 ops/s
+has                             20000 ops      263.1 ms       76023 ops/s
+query where + limit 1000         1000 ops        5.1 ms      194917 ops/s
+query count (2 filters)          5100 ops       54.7 ms       93224 ops/s
+query sort + project              100 ops       51.0 ms        1959 ops/s
+query prefix count               1111 ops        0.4 ms     2823660 ops/s
+keys (full scan)               100000 ops      228.9 ms      436840 ops/s
+export NDJSON                  100000 ops      407.4 ms      245460 ops/s
 ```
 
-Numbers move with the machine, the value size and the number of keys. `set` in one transaction is roughly twice as fast as one write per key, which is the usual SQLite trade.
+Numbers move with the machine, the value size and the number of keys. `set` in one transaction is roughly twice as fast as one write per key, which is the usual SQLite trade. The two `query` rows that finish in a few milliseconds are dominated by timer noise; loop them if you need a stable figure.
 
 ## TypeScript
 
