@@ -1,0 +1,42 @@
+{
+  "name": "@na3san/qeed-express-session",
+  "version": "0.1.4",
+  "description": "An express-session store backed by Qeed",
+  "homepage": "https://mr-na3san.github.io/qeed-docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/qeed.git",
+    "directory": "packages/express-session"
+  },
+  "keywords": [
+    "qeed",
+    "express",
+    "express-session",
+    "session",
+    "store",
+    "sqlite"
+  ],
+  "bugs": {
+    "url": "https://github.com/mr-na3san/qeed/issues"
+  },
+  "main": "index.js",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "express-session": ">=1.17",
+    "@na3san/qeed": ">=0.22.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@na3san/qeed": "^0.22.0",
+    "express-session": "^1.18.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@na3san/qeed-pino",
+  "version": "0.1.0",
+  "description": "A pino transport and stream that write log lines into a Qeed file",
+  "homepage": "https://mr-na3san.github.io/qeed-docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/qeed.git",
+    "directory": "packages/pino"
+  },
+  "keywords": [
+    "qeed",
+    "pino",
+    "logging",
+    "transport",
+    "sqlite"
+  ],
+  "bugs": {
+    "url": "https://github.com/mr-na3san/qeed/issues"
+  },
+  "main": "index.js",
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "pino": ">=9.0.0",
+    "@na3san/qeed": ">=0.22.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@na3san/qeed": "^0.37.0",
+    "pino": "^9.5.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

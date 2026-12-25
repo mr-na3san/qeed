@@ -1,0 +1,17 @@
+{
+  "name": "qeed-notes-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A small HTTP notes service on Qeed, meant to be copied and changed.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@na3san/qeed": "file:../../.."
+  }
+}

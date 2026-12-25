@@ -1,0 +1,28 @@
+{
+  "name": "@na3san/qeed-unstorage",
+  "version": "0.1.0",
+  "description": "An unstorage driver backed by Qeed",
+  "homepage": "https://mr-na3san.github.io/qeed-docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/qeed.git",
+    "directory": "packages/unstorage"
+  },
+  "keywords": ["qeed", "unstorage", "storage", "sqlite", "driver"],
+  "bugs": { "url": "https://github.com/mr-na3san/qeed/issues" },
+  "type": "module",
+  "main": "index.mjs",
+  "exports": { ".": { "import": "./index.mjs", "default": "./index.mjs" } },
+  "license": "MIT",
+  "files": ["index.mjs", "README.md"],
+  "scripts": { "test": "node --test test/*.test.js" },
+  "peerDependencies": {
+    "unstorage": "^1.0.0",
+    "@na3san/qeed": ">=0.22.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@na3san/qeed": "^0.36.0",
+    "unstorage": "^1.17.0"
+  },
+  "engines": { "node": ">=22" }
+}

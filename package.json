@@ -1,0 +1,90 @@
+{
+  "name": "@na3san/qeed",
+  "version": "0.39.3",
+  "description": "A synchronous, transactional key-value store for Node.js built on SQLite.",
+  "main": "src/index.js",
+  "bin": {
+    "qeed": "bin/qeed.js"
+  },
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "require": "./src/index.js",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./worker": {
+      "types": "./types/index.d.ts",
+      "require": "./src/worker/client.js",
+      "import": "./src/worker/client.js",
+      "default": "./src/worker/client.js"
+    },
+    "./package.json": "./package.json",
+    "./flags": {
+      "types": "./types/flags.d.ts",
+      "require": "./src/flags.js",
+      "import": "./src/flags.js",
+      "default": "./src/flags.js"
+    },
+    "./redis": {
+      "types": "./types/redis.d.ts",
+      "require": "./src/redis.js",
+      "import": "./src/redis.js",
+      "default": "./src/redis.js"
+    },
+    "./graphql": {
+      "types": "./types/graphql.d.ts",
+      "require": "./src/graphql.js",
+      "import": "./src/graphql.js",
+      "default": "./src/graphql.js"
+    },
+    "./routes": {
+      "types": "./types/routes.d.ts",
+      "require": "./src/routes.js",
+      "import": "./src/routes.js",
+      "default": "./src/routes.js"
+    }
+  },
+  "files": [
+    "src",
+    "bin",
+    "types",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test 'test/*.test.js'",
+    "test:hostile": "node --test test/hostile.test.js test/fuzz.test.js test/attack-*.test.js",
+    "bench": "node bench/bench.js"
+  },
+  "keywords": [
+    "database",
+    "key-value",
+    "sqlite",
+    "embedded",
+    "kv",
+    "storage",
+    "ttl"
+  ],
+  "author": "Mr. Na3san",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/qeed.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mr-na3san/qeed/issues"
+  },
+  "homepage": "https://github.com/mr-na3san/qeed#readme",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
