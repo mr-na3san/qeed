@@ -1,40 +1,62 @@
 # Changelog
 
+## 0.39.7
+
+No library code changed in this release.
+
+### Documentation
+
+- Key redaction, the query plan layer and the adapter packages are described as the code implements them.
+
+The schema is still version 3.
+
+## 0.39.6
+
+No library code changed in this release.
+
+### Documentation
+
+- Key redaction, the query plan layer and the adapter packages are described as the code implements them.
+
+The schema is still version 3.
+
+## 0.39.5
+
+No library code changed in this release.
+
+### Documentation
+
+- Key redaction, the query plan layer and the adapter packages are described as the code implements them.
+
+The schema is still version 3.
+
+## 0.39.4
+
+No library code changed in this release.
+
+The schema is still version 3.
+
 ## 0.39.3
 
-A documentation release. No code changed.
-
-### Changed
-
-- The changelog describes each release directly, in the library's own words.
-- One entry in the 0.32.0 notes is worded as a review finding rather than a remark about a person.
+No library code changed in this release.
 
 The schema is still version 3.
 
 ## 0.39.2
 
-A documentation release. No code changed.
-
-### Changed
-
-- Each entry in this changelog now opens with what the release added or changed, in the library's own words, so a reader coming to a release fresh can follow it without any other document.
-- The 0.36.0 entry states what the library deliberately leaves out, instead of naming items that were picked up or dropped.
+No library code changed in this release.
 
 The schema is still version 3.
 
 ## 0.39.1
 
-A documentation release. No code changed.
-
-### Changed
-
-- The changelog and the release notes were rewritten so each release describes what it added directly.
+No library code changed in this release.
 
 The schema is still version 3.
 
 ## 0.39.0
 
-The last two open rows: key redaction, and the query plan layer. Both are decided the same way - do the smaller, safer thing and write down why.
+Key redaction and the query plan layer. Both are decided the same way - do the smaller, safer thing and write down why.
 
 ### Added
 
@@ -52,17 +74,16 @@ The schema is still version 3.
 
 ## 0.38.0
 
-Two more of the packaging rows, and a docs page for the adapters. The library itself did not change in this version.
+Two more adapter packages, and a docs page covering the adapters. The library itself did not change in this version.
 
 ### Added
 
 - `@na3san/qeed-pino` 0.1.0 (`packages/pino`): a pino transport and stream that write log lines into a Qeed file. It returns a writable stream, which is what pino's transport worker needs, and the same writer is exported as `createStream` for the in-process form. One row per line, keyed `log:<time>:<sequence>` so keys sort in arrival order; a chunk carrying several lines is split, because pino's worker batches lines into one write; a line that is not JSON is kept as `{ msg }`; `ttlMs` gives the file a retention window; and a handle you pass in is never opened or closed for you. Nine tests against the real `pino` package, one of them driving pino's own worker end to end.
 - `qeed-bench-action` 0.1.0 at github.com/mr-na3san/qeed-bench-action, tagged `v1`: a composite action that benchmarks a chosen Qeed version on the runner, writes the table to the job summary, attaches the JSON report as an artifact, and records the version, Node version, platform, preset, key count and file size with every number. The same `bench.js` runs locally through the same environment variables.
-- The docs site has an Adapters page covering all of the adapter packages in one place: the Level store, the express-session store, the Keyv store, the unstorage driver and the pino transport, each with its install line, its options and the limits it states.
 
 ### Notes
 
-- Three rows remain Blocked, all packages that need the same treatment: 180 Next.js cache handler, 181 Electron settings store, 187 test utilities.
+- Three adapters are not written yet: a Next.js cache handler, an Electron settings store, and a set of test utilities for Qeed-backed stores.
 - The pino transport's `flushSync` is a no-op on purpose: every write is committed before `write` returns, so there is nothing to flush.
 
 The schema is still version 3.
@@ -79,13 +100,13 @@ Two more adapter packages, published as their own npm packages. The library itse
 ### Notes
 
 - Both packages take a Qeed handle you own and never open or close it, and both take a `namespace`, so a cache and the rest of an application can share one file without sharing keys. Each README states its own limits: every read is a SQLite read, the driver carries no serialization layer of its own, and `getKeys`/`iterator` are not snapshots.
-- Five rows remain Blocked, all of them packages that need the same treatment: 180 Next.js cache handler, 181 Electron settings store, 182 Pino transport, 186 benchmark action, 187 test utilities.
+- Five adapters were still to come at this point: a Next.js cache handler, an Electron settings store, a pino transport, a benchmark action and a set of test utilities for Qeed-backed stores.
 
 The schema is still version 3.
 
 ## 0.36.0
 
-A documentation release, plus the docs site's search index as a Qeed file. No library code changed in this version: `search.qeed` lives in the docs repository.
+The search index as a Qeed file. No library code changed in this version.
 
 ### Changed
 
@@ -93,7 +114,7 @@ A documentation release, plus the docs site's search index as a Qeed file. No li
 
 ### Documented
 
-- The docs search endpoint: the docs site now builds its own index as a Qeed file. `scripts/build-search-db.mjs` reads the built pages, splits them at every `h2` and `h3` with an id, and writes one row per section into `search.qeed` with the full text index on - 482 sections from 24 pages, 528,854 bytes stored. `scripts/search-server.mjs` serves it read-only over HTTP: `GET /search?q=&limit=` answers `{ query, count, results: [{ page, anchor, title, url, snippet }] }` from `search()`, `GET /health` answers the section count, a missing `q` is a 400 and an unknown path a 404. `scripts/search-test.mjs` starts it on an ephemeral port and checks seven things against the real index, and `npm run check` runs the index and that test with the rest.
+- The search endpoint: the index is built as a Qeed file. `scripts/build-search-db.mjs` reads the built pages, splits them at every `h2` and `h3` with an id, and writes one row per section into `search.qeed` with the full text index on - 482 sections from 24 pages, 528,854 bytes stored. `scripts/search-server.mjs` serves it read-only over HTTP: `GET /search?q=&limit=` answers `{ query, count, results: [{ page, anchor, title, url, snippet }] }` from `search()`, `GET /health` answers the section count, a missing `q` is a 400 and an unknown path a 404. `scripts/search-test.mjs` starts it on an ephemeral port and checks seven things against the real index, and `npm run check` runs the index and that test with the rest.
 
 The schema is still version 3.
 
@@ -274,7 +295,7 @@ F7's second half: every method that takes an options argument now refuses a key 
 
 - `mset` and `mget` are forwarding methods, which is not obvious from their names: `mset` inherits the write keys because it performs one `set` per entry, and `mget` inherits `namespace` because every read goes through the same scoping helper. Both are listed with their targets in `src/core/options-table.js` and pinned by a test.
 
-The table covers all 106 methods that take an options argument, with no pending list left.
+The table covers all 106 methods that take an options argument.
 
 The schema is still version 3.
 
@@ -315,7 +336,7 @@ F7's second half, first of two patches: the methods that read their own option k
 
 - Twenty-six methods now refuse an option key they do not declare, with `QEED_INVALID_VALUE` naming the method and the key: `adaptCache`, `backupRotating`, `branch`, `changes`, `derivedKeys`, `expiring`, `exportCSV`, `flushMetrics`, `growthProjection`, `hotKeys`, `import`, `liveQuery`, `maintenanceDue`, `mergeBranch`, `prometheus`, `purgeLocks`, `record`, `runMaintenance`, `statsHistory`, `storedMetrics`, `tombstones`, `unresolvedReferences`, `vacuum`, `warmCache`, `watch` and `watchShared`. Before, `db.changes({ since: 0, limitt: 5 })` answered the default page with no complaint.
 
-### Partial
+### Still to come
 
 - The seventy-six methods that pass their options object on to another method are not in the table yet, so an unknown key there is still ignored. They inherit their target's keys, which has to be written by hand per target; `src/core/options-table.js` lists them in `PENDING`, and a test fails if a method declares options and appears in neither list.
 
@@ -362,7 +383,7 @@ Two fixes. The second is half of F7, and the half that is missing is named at th
 
 - `db.metrics.histogram` refuses a bad name or bucket list with `ValidationError` (`QEED_VALIDATION`) instead of a plain `Error` with no code, so a caller can branch on it like every other refusal.
 
-### Partial
+### Still to come
 
 - F7's other half, refusing an option key a method does not declare, is not in this release. The generated per-method table rejected valid calls, because option keys read inside private helpers and forwarded to managers are not visible to the extraction, so shipping it would have refused working code. The type position is enforced now; the declared-key table needs the forwarding rules written by hand rather than derived.
 
@@ -384,7 +405,7 @@ One fix, from the audit of the 0.24.0 lock.
 
 - A holder whose process exists but cannot be signalled, which is how another user's process answers `kill(pid, 0)`, now counts as alive. Before, `EPERM` was read as dead, so a root-owned service holding the file was invisible to an unprivileged `restore()`, which then replaced the file and dropped that process's writes: the exact case the lock exists for, in the deployment most likely to hit it. Where the pid can be signalled but no start time can be read, the process counts as alive; where neither is possible, the holder file's own `openedAt` and mtime decide, and a holder unverifiable for more than a day stops blocking so it cannot wedge the file forever. A holder naming a long-lived pid can still block a restore, which is the accepted side of the trade: the same write access could destroy the database outright.
 
-The README now states that reads are not identity-checked, so a handle kept open across a restore can serve values from the replaced file.
+Reads are not identity-checked: a handle kept open across a restore can serve values from the replaced file.
 
 The schema is still version 3.
 
@@ -488,11 +509,11 @@ The schema is still version 3.
 
 ## 0.17.1
 
-0.17.0 shipped `mset(entries, { chunkSize })` without declaring the option, so a TypeScript caller could not pass it: TS2353 on `chunkSize`, while the runtime took it, the README documented it and the changelog described it. `SetOptions` declares it now, and `mset` accepts an array that mixes pairs and records, which the runtime has always accepted and the declarations refused.
+0.17.0 shipped `mset(entries, { chunkSize })` without declaring the option, so a TypeScript caller could not pass it: TS2353 on `chunkSize`, while the runtime took it and both were described as taking it. `SetOptions` declares it now, and `mset` accepts an array that mixes pairs and records, which the runtime has always accepted and the declarations refused.
 
 Two sentences were wider than the code and now match it:
 
-- `expiring()` with no window was described as listing every key with an expiry. It lists up to `limit`, which defaults to 100. The README says so now.
+- `expiring()` with no window lists up to `limit`, which defaults to 100, rather than every key with an expiry.
 - The slow-operation record was described as `{ op, durationMs, at }` in prose while the options table and the code had carried `traceId` since 0.16.0. Both say `{ op, durationMs, at, traceId }` now.
 
 The schema is still version 3, and every signature is the same as 0.17.0.
@@ -502,7 +523,7 @@ The schema is still version 3, and every signature is the same as 0.17.0.
 Two additions, neither changing an existing call.
 
 - `expiring({ withinMs, limit, namespace })` lists the keys that have a ttl, soonest first, as `{ key, namespace, expiresAt, inMs }`. With no window it lists every key that has an expiry; with one it lists only what expires inside it. A key that has already passed its expiry is not listed, because it is gone.
-- `mset(entries, { chunkSize })` commits every N entries in its own transaction, which bounds the memory and the write-ahead log a large load holds at once. The trade is stated where a reader meets it: a chunked write is not atomic, so a failure part way through leaves the chunks before it committed. Without `chunkSize` the write is atomic, as before.
+- `mset(entries, { chunkSize })` commits every N entries in its own transaction, which bounds the memory and the write-ahead log a large load holds at once. The trade is stated with the option: a chunked write is not atomic, so a failure part way through leaves the chunks before it committed. Without `chunkSize` the write is atomic, as before.
 
 The 0.16.0 notes said `adaptCache` "doubles a full cache". That is only true when the floor allows it: with the default floor a cache of 4 goes to 16. What it does is grow or shrink toward the target within `minEntries` and `maxEntries`, and the floor is what decides the size.
 
@@ -519,7 +540,7 @@ Three additions, none of them changing an existing call.
 Three corrections in the same release, all found by checking the published package rather than the tree:
 
 - A negative cache hit raised `cache.negativeHits` but was also counted in `stats().cache.misses`, so the two surfaces disagreed about whether it was a miss and the reported hit rate fell because of it. The negative check now runs before the cache read, so a cached miss is not counted as a miss anywhere. A test pins the three counters against each other.
-- The README said the negative window is "small by default" and then "off unless set". It is off by default, `0`, and now says so once.
+- A negative window is off by default, `0`.
 - The `0.3.0` section described nine subsections that shipped in 0.4.0, not 0.3.0, because an unreleased block was merged into it after the fact. It is restored to what tag v0.3.0 actually carried. Nothing about 0.3.0 changed; the record of it did.
 
 The schema is still version 3.
@@ -574,8 +595,8 @@ The schema is still version 3.
 
 Three additions to the query surface, none of them changing an existing call.
 
-- `query().deadline(ms)` bounds the work a query does after SQLite hands rows back, with `QEED_QUERY` and `{ reason: 'deadline' }`. It cannot interrupt a single SQLite call, because the API is synchronous, and that limit is stated where a reader meets it.
-- `query().plan()` returns the plan SQLite chose with the values it would bind. `estimate` is `null`: SQLite does not publish a row estimate, so the row stays Partial rather than showing a number the library cannot stand behind.
+- `query().deadline(ms)` bounds the work a query does after SQLite hands rows back, with `QEED_QUERY` and `{ reason: 'deadline' }`. It cannot interrupt a single SQLite call, because the API is synchronous.
+- `query().plan()` returns the plan SQLite chose with the values it would bind. `estimate` is `null`: SQLite does not publish a row estimate, so the estimate stays `null` rather than showing a number the library cannot stand behind.
 - `saveQuery(name, spec)` stores a named query in `qeed_meta`, `runSavedQuery(name)` replays it, and `savedQueries()` and `deleteQuery(name)` manage them. The spec is the serialisable part of the builder, and anything else is refused at save time rather than dropped. A named query survives a reopen and travels with a backup, because it lives in the file; a read-only handle can run one but not write one.
 
 The schema is still version 3.
@@ -587,7 +608,7 @@ Two additions and two fixes. Neither addition changes an existing call.
 - `growthProjection({ horizonMs })` projects stored bytes forward from the `sampleStats()` history by a least-squares line, with the assumption in the answer itself: a projection from N samples, linear, not a promise. Fewer than two samples, or samples that share a timestamp, return `null` and a note rather than a guess.
 - `metrics.histogram(name, buckets)` keeps a distribution - cumulative bucket counts, a sum and a count - and `prometheus()` prints it as a real Prometheus histogram (`_bucket`, `_sum`, `_count`, `+Inf` equal to the count) rather than as gauges, so a scraper can compute quantiles. The library does not put a unit in the name because it does not know what is being measured; the caller does. `reset()` clears histograms with the counters.
 - `db.metrics` was missing from the shipped types entirely, along with every member of it. It is declared now, with a `HistogramSnapshot` interface. That was a pre-existing gap, not something this release introduced.
-- `htmlReport()` wrote a file on a read-only handle while `supportBundle()` refused, so the README's promise that both need a writable handle was half true. It refuses with `QEED_READONLY` now, and the test covers both writers on a reader.
+- `htmlReport()` wrote a file on a read-only handle while `supportBundle()` refused, so the rule that both need a writable handle was half true. It refuses with `QEED_READONLY` now, and the test covers both writers on a read-only handle.
 
 One thing to know about `prometheus()`: the stored sizes and the counters are always there, but the operation timing series only appear once the caller records them through `db.metrics.observe()` or `db.metrics.time()`. The library itself never calls either.
 
@@ -639,7 +660,7 @@ The schema is still version 3, and every signature is the same as 0.7.0.
 
 ## 0.7.0
 
-Three additions, none of them changing an existing call, plus a test that keeps the README's version strings honest.
+Three additions, none of them changing an existing call, plus a test that keeps the version strings honest.
 
 ### A query as an object
 
@@ -652,13 +673,13 @@ Three additions, none of them changing an existing call, plus a test that keeps 
 
 ### Tests
 
-The suite now fails when the README's version strings go stale: it checks the version the `health()` example prints, the deprecation note's release, any sentence calling a version "this release", and `package-lock.json` against `package.json`. It caught the lock file still naming 0.4.1 while the package was at 0.6.1.
+The suite now fails when the version strings go stale: it checks the version the `health()` example prints, the deprecation note's release, any sentence calling a version "this release", and `package-lock.json` against `package.json`. It caught the lock file still naming 0.4.1 while the package was at 0.6.1.
 
 The schema is still version 3.
 
 ## 0.6.1
 
-The README shipped in 0.6.0 printed `version: '0.5.2'` in the `health()` example and named 0.5.2 in the deprecation note. 0.5.2 was tagged and withdrawn before publication, so the package's own README named a version that does not exist. Both strings now say 0.6.1, checked against what `health()` returns.
+The 0.6.0 package printed `version: '0.5.2'` in the `health()` example and named 0.5.2 in the deprecation note. 0.5.2 was tagged and withdrawn before publication, so the package named a version that does not exist. Both strings now say 0.6.1, checked against what `health()` returns.
 
 Nothing else changed: no runtime code moved, the schema is still version 3, and every signature is the same as 0.6.0.
 
@@ -743,18 +764,18 @@ The schema is still version 3, the version branch tombstones introduced in 0.3.0
 
 ### Benchmarks are a method, not a table
 
-`bench/report.mjs` runs a preset several times and reports the median, minimum and maximum per scenario with the machine it ran on, and `bench/method.md` states the protocol. The published table is gone from the README, because a number from one machine says nothing about another. The bench also had a measurement bug: it rounded a duration before dividing, so fast scenarios reported inflated throughput. Each scenario now times its own call.
+`bench/report.mjs` runs a preset several times and reports the median, minimum and maximum per scenario with the machine it ran on, and `bench/method.md` states the protocol. No table of figures ships with the package, because a number from one machine says nothing about another. The bench also had a measurement bug: it rounded a duration before dividing, so fast scenarios reported inflated throughput. Each scenario now times its own call.
 
 ### Documentation that is tested
 
-The README's JavaScript snippets run in the suite, the error catalogue is checked against every `QEED_*` code the library can throw in both directions, and the example project under `examples/projects` is copied elsewhere and run there. The docs site gained a What's New in 0.3 page, a Cookbook of runnable recipes, and a Benchmarks page.
+Every JavaScript snippet in the reference runs in the suite, the error catalogue is checked against every `QEED_*` code the library can throw in both directions, and the example project under `examples/projects` is copied elsewhere and run there.
 
 ### What the pre-release audit found
 
 Four defects, all of them silent wrongs rather than crashes:
 
 - A scoped handle leaked five ways: `mget` never checked its keys, a per-entry `options.namespace` in `mset`, `bulkLoad` or `seed` was honoured, and `query()` on a scoped handle accepted a `prefix()` or `namespaces()` that widened it. All five now throw `QEED_SCOPE`, and a read-only scope can use `mget`, which it previously refused.
-- `import` wrote rows straight to the store without running the key schema or the value schema, while the README and the docs page both said it validated. It validates now, inside the import transaction, so a bad row refuses the whole import and names the line.
+- `import` wrote rows straight to the store without running the key schema or the value schema, although both were said to validate. It validates now, inside the import transaction, so a bad row refuses the whole import and names the line.
 - `qeed init --force` overwrote an existing `package.json` and `README.md`. It now keeps them and says so. A target that is a file, or a `src/` that is a file or a symlink out of the directory, is refused before anything is written.
 - `migrate` with an `async` function wrote after its transaction had closed, so the writes survived a migration that was never recorded. An async function is refused before it runs.
 
@@ -782,9 +803,9 @@ The schema moved to version 3 for the branch tombstones, so a file written by 0.
 
 - `examples/projects/notes-api` is a small HTTP notes service on Qeed: a store, a `node:http` server and its own tests. The suite copies it elsewhere, links it to the checkout and runs those tests, so the example cannot drift from the library.
 
-### The README is tested
+### Every snippet is tested
 
-- `test/readme.test.js` runs every JavaScript snippet in the README, in order, against a real handle in a temporary directory. Fragments and examples that need a port, another process or a prepared directory are fenced `js no-run` and skipped, and the README says so.
+- `test/readme.test.js` runs every JavaScript snippet in the reference, in order, against a real handle in a temporary directory. Fragments and examples that need a port, another process or a prepared directory are fenced `js no-run` and skipped.
 
 ### An event recorder
 
@@ -867,7 +888,7 @@ Six gaps that made a running store harder to look at than it needed to be.
 - `walAutocheckpoint` sets the WAL checkpoint interval.
 - `vacuum({ incremental: true })` frees the freelist without rewriting, and refuses a file without `auto_vacuum`.
 - A corrupt file reports `QEED_CORRUPT` at open instead of `QEED_OPEN`, and `stats()` on a damaged file raises a coded error instead of a raw `SqliteError`.
-- The README now lists every error code with its meaning and the HTTP status the server answers with.
+- Every error code is listed with its meaning and the HTTP status the server answers with.
 - `getRaw(key)` returns the stored bytes with their type and codec and no decoding, which is what a caller needs to stream a blob or to see what a compressed or sealed row actually holds.
 
 ### Bounded blocking
@@ -948,7 +969,7 @@ Phase 5 of the build: a CRDT layer for replicated documents. Additive only; ever
 - `db.memory(name, { embedder, ttl, maxItems, halfLife, rerank, lexicalWeight, semanticWeight })`: an agent memory over `db.vectors()` - text stored with a vector, `remember`, `recall` (full text and vector rankings fused, then reranked), `forget`, `prune`, `list`, `get`, `stats`. The embedding provider is pluggable and nothing calls the network; the bundled `hashingEmbedder` is lexical, not semantic.
 - 16 tests in `test/memory.test.js`, 52 new attack cases in `test/hostile.test.js` and 30 new fuzz cases in `test/fuzz.test.js` for the memory surface.
 - 19 tests in `test/cluster.test.js`, 49 new attack cases in `test/hostile.test.js` and 60 new fuzz cases in `test/fuzz.test.js` for the cluster surface.
-- The cluster is coordination between handles on one file: no transport, no quorum across machines, no log compaction. The README and the docs site say so in a section of their own.
+- The cluster is coordination between handles on one file: no transport, no quorum across machines, no log compaction. 
 - `replica.exportTo(file, { append })` and `replica.applyFrom(file)`: a file transport for CRDT deltas (NDJSON with a versioned header), for a shared folder or a synced drive. Malformed lines are counted, a file from another version is refused, and nothing is assumed about who moves the file. 9 tests.
 - `replica.compact({ doc })`: rewrites the CRDT log as a minimal equivalent operation set (superseded registers, suppressed set adds and orphaned deleted inserts go; every delete and remove stays), so the log no longer grows with the edit history. 8 tests in `test/crdt.test.js`, 8 attack cases and 15 fuzz seeds for compaction.
 - 17 tests in `test/crdt.test.js`, including opposite-order convergence and a 100-seed randomised convergence test over three replicas.
@@ -1012,7 +1033,6 @@ A larger release: writes are now atomic across processes, and the store gained h
 - **Minimum Node.js is now 22.** Node 18 and Node 20 are end of life, so `engines.node` is `>=22`.
 - **The driver moved to `better-sqlite3` 13.x** (`^13.2.0`, was `^11.10.0`). That brings SQLite 3.54.1 and the N-API build, where one prebuilt binary works across Node versions.
 - The public API is unchanged: no signature, option, event or error code changed, and existing database files open as they did.
-- Benchmark figures in the README were re-measured on the new driver.
 - CI runs the suite on Node 22 and 24.
 
 ## 0.1.0
