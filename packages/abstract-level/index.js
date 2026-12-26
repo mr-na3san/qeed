@@ -1,43 +1,133 @@
 'use strict';
 
+const fs = require('node:fs');
 const { AbstractLevel, AbstractIterator, AbstractKeyIterator, AbstractValueIterator } = require('abstract-level');
 const Qeed = require('@na3san/qeed');
 
 const DEFAULT_NAMESPACE = 'level';
+const SNAPSHOT_LIMIT = 1_000_000;
 
 function bytes(value) {
-  return Buffer.isBuffer(value) ? value : Buffer.from(String(value), 'utf8');
+  if (typeof value === 'string') return Buffer.from(value, 'utf8');
+  if (Buffer.isBuffer(value)) return value;
+  if (ArrayBuffer.isView(value)) return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+  return Buffer.from(String(value), 'utf8');
 }
 
-function inRange(key, options) {
+function keyText(value) {
+  if (typeof value === 'string') return value;
+  const raw = bytes(value);
+  const text = raw.toString('utf8');
+  if (!Buffer.from(text, 'utf8').equals(raw)) {
+    throw new TypeError('Qeed keys are text: a key that is not valid UTF-8 is refused, because the store holds text keys and an encoding chosen here would put two different keys on one');
+  }
+  return text;
+}
+
+function valueBytes(value) {
+  if (value === undefined || value === null) return value;
+  if (Buffer.isBuffer(value)) return value;
+  if (ArrayBuffer.isView(value)) return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+  return Buffer.from(String(value), 'utf8');
+}
+
+function lowerBound(options) {
+  if (options.gte !== undefined) return { key: bytes(options.gte), inclusive: true };
+  if (options.gt !== undefined) return { key: bytes(options.gt), inclusive: false };
+  return null;
+}
+
+function upperBound(options) {
+  if (options.lte !== undefined) return { key: bytes(options.lte), inclusive: true };
+  if (options.lt !== undefined) return { key: bytes(options.lt), inclusive: false };
+  return null;
+}
+
+function inRange(key, lower, upper) {
   const mine = bytes(key);
-  if (options.gt !== undefined && Buffer.compare(mine, bytes(options.gt)) <= 0) return false;
-  if (options.gte !== undefined && Buffer.compare(mine, bytes(options.gte)) < 0) return false;
-  if (options.lt !== undefined && Buffer.compare(mine, bytes(options.lt)) >= 0) return false;
-  if (options.lte !== undefined && Buffer.compare(mine, bytes(options.lte)) > 0) return false;
+  if (lower !== null) {
+    const order = Buffer.compare(mine, lower.key);
+    if (lower.inclusive ? order < 0 : order <= 0) return false;
+  }
+  if (upper !== null) {
+    const order = Buffer.compare(mine, upper.key);
+    if (upper.inclusive ? order > 0 : order >= 0) return false;
+  }
   return true;
 }
 
-function seekIndex(pairs, target, reverse) {
-  const wanted = bytes(target);
-  const found = pairs.findIndex(([key]) => {
-    const mine = bytes(key);
-    return reverse ? Buffer.compare(mine, wanted) <= 0 : Buffer.compare(mine, wanted) >= 0;
-  });
-  return found === -1 ? pairs.length : found;
+function firstAtLeast(pairs, wanted) {
+  let low = 0;
+  let high = pairs.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (Buffer.compare(bytes(pairs[mid][0]), wanted) < 0) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+function firstAbove(pairs, wanted) {
+  let low = 0;
+  let high = pairs.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (Buffer.compare(bytes(pairs[mid][0]), wanted) <= 0) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+function limitOf(options) {
+  return Number.isInteger(options.limit) && options.limit >= 0 ? options.limit : -1;
+}
+
+class Cursor {
+  constructor(pairs, options) {
+    this.pairs = pairs;
+    this.reverse = options.reverse === true;
+    this.limit = limitOf(options);
+    this.position = this.reverse ? pairs.length - 1 : 0;
+    this.count = 0;
+  }
+
+  next() {
+    if (this.limit >= 0 && this.count >= this.limit) return undefined;
+    if (this.position < 0 || this.position >= this.pairs.length) return undefined;
+    const entry = this.pairs[this.position];
+    this.position += this.reverse ? -1 : 1;
+    this.count += 1;
+    return entry;
+  }
+
+  seek(target) {
+    const wanted = bytes(target);
+    this.position = this.reverse ? firstAbove(this.pairs, wanted) - 1 : firstAtLeast(this.pairs, wanted);
+    this.count = 0;
+  }
+
+  close() {
+    this.pairs = [];
+    this.position = -1;
+  }
 }
 
 class QeedLevel extends AbstractLevel {
   constructor(location, options = {}) {
-    super({ encodings: { utf8: true, buffer: true }, batch: true, snapshots: false, seek: true, createIfMissing: true }, options);
+    super({ encodings: { utf8: true }, batch: true, snapshots: false, seek: true, createIfMissing: true }, options);
     this.location = location;
     this.namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
     this.ownsHandle = options.db === undefined || options.db === null;
     this.db = options.db === undefined || options.db === null ? null : options.db;
   }
 
-  async _open() {
-    if (this.db === null) this.db = new Qeed(this.location);
+  async _open(options = {}) {
+    if (this.db !== null) return;
+    const settings = { ...(this.options || {}), ...options };
+    if (settings.createIfMissing === false && this.location !== ':memory:' && !fs.existsSync(this.location)) {
+      throw new Error(`Database file does not exist: ${this.location}`);
+    }
+    this.db = new Qeed(this.location, settings.createIfMissing === false ? { fileMustExist: true } : {});
   }
 
   async _close() {
@@ -48,80 +138,70 @@ class QeedLevel extends AbstractLevel {
   }
 
   #entries() {
-    return this.db.entries({ namespace: this.namespace, limit: 1_000_000 });
+    return this.db.entries({ namespace: this.namespace, limit: SNAPSHOT_LIMIT });
   }
 
-  #snapshot(options) {
-    const pairs = this.#entries().filter(([key]) => inRange(key, options));
-    if (options.reverse === true) pairs.reverse();
-    if (Number.isInteger(options.limit) && options.limit >= 0) return pairs.slice(0, options.limit);
-    return pairs;
-  }
-
-  #assertKey(key) {
-    if (typeof key !== 'string') {
-      throw new TypeError('Qeed keys are strings: this backend does not accept Buffer keys, because the store holds text keys and a buffer would need an encoding the package does not choose on behalf of the caller');
-    }
-    return key;
+  #snapshot(options = {}) {
+    const lower = lowerBound(options);
+    const upper = upperBound(options);
+    return this.#entries().filter(([key]) => inRange(key, lower, upper));
   }
 
   async _get(key) {
-    this.#assertKey(key);
-    const found = this.db.get(key, { namespace: this.namespace });
-    return found === undefined ? undefined : found;
+    return this.db.get(keyText(key), { namespace: this.namespace });
   }
 
   async _has(key) {
-    return this.db.get(key, { namespace: this.namespace }) !== undefined;
+    return this.db.get(keyText(key), { namespace: this.namespace }) !== undefined;
   }
 
   _getSync(key) {
-    this.#assertKey(key);
-    const found = this.db.get(key, { namespace: this.namespace });
-    return found === undefined ? undefined : found;
+    return this.db.get(keyText(key), { namespace: this.namespace });
   }
 
   async _getMany(keys) {
-    return keys.map((key) => {
-      const found = this.db.get(key, { namespace: this.namespace });
-      return found === undefined ? undefined : found;
-    });
+    return keys.map((key) => this.db.get(keyText(key), { namespace: this.namespace }));
   }
 
   async _put(key, value) {
-    this.#assertKey(key);
-    this.db.set(key, value, { namespace: this.namespace });
+    this.db.set(keyText(key), value, { namespace: this.namespace });
   }
 
   async _del(key) {
-    this.#assertKey(key);
-    this.db.delete(key, { namespace: this.namespace });
+    this.db.delete(keyText(key), { namespace: this.namespace });
   }
 
   async _batch(operations) {
+    const namespace = this.namespace;
     this.db.transaction(() => {
       for (const operation of operations) {
-        if (operation.type === 'put') this.db.set(operation.key, operation.value, { namespace: this.namespace });
-        else if (operation.type === 'del') this.db.delete(operation.key, { namespace: this.namespace });
+        if (operation.type === 'put') this.db.set(keyText(operation.key), operation.value, { namespace });
+        else if (operation.type === 'del') this.db.delete(keyText(operation.key), { namespace });
       }
     });
   }
 
   async _clear(options = {}) {
-    for (const [key] of this.#entries()) {
-      if (inRange(key, options)) this.db.delete(key, { namespace: this.namespace });
-    }
+    let keys = this.#snapshot(options).map(([key]) => key);
+    if (options.reverse === true) keys.reverse();
+    const limit = limitOf(options);
+    if (limit >= 0) keys = keys.slice(0, limit);
+    const namespace = this.namespace;
+    this.db.transaction(() => {
+      for (const key of keys) this.db.delete(key, { namespace });
+    });
+    return keys.length;
   }
 
-  _iterator(options) {
+  _iterator(options = {}) {
     return new QeedIterator(this, options, this.#snapshot(options));
   }
 
-  _keys(options) {
+  _keys(options = {}) {
     return new QeedKeyIterator(this, options, this.#snapshot(options));
   }
 
-  _values(options) {
+  _values(options = {}) {
     return new QeedValueIterator(this, options, this.#snapshot(options));
   }
 }
@@ -129,72 +209,61 @@ class QeedLevel extends AbstractLevel {
 class QeedIterator extends AbstractIterator {
   constructor(db, options, pairs) {
     super(db, options);
-    this.pairs = pairs;
-    this.position = 0;
-    this.reverse = options.reverse === true;
+    this.cursor = new Cursor(pairs, options);
   }
 
   async _next() {
-    if (this.position >= this.pairs.length) return undefined;
-    const [key, value] = this.pairs[this.position];
-    this.position += 1;
-    return [key, value];
+    const entry = this.cursor.next();
+    if (entry === undefined) return undefined;
+    return [entry[0], entry[1]];
   }
 
-  _seek(target, options = {}) {
-    this.position = seekIndex(this.pairs, target, options.reverse === true || this.reverse === true);
+  _seek(target) {
+    this.cursor.seek(target);
   }
 
   async _close() {
-    this.pairs = [];
+    this.cursor.close();
   }
 }
 
 class QeedKeyIterator extends AbstractKeyIterator {
   constructor(db, options, pairs) {
     super(db, options);
-    this.pairs = pairs;
-    this.position = 0;
-    this.reverse = options.reverse === true;
+    this.cursor = new Cursor(pairs, options);
   }
 
   async _next() {
-    if (this.position >= this.pairs.length) return undefined;
-    const [key] = this.pairs[this.position];
-    this.position += 1;
-    return key;
+    const entry = this.cursor.next();
+    return entry === undefined ? undefined : entry[0];
   }
 
-  _seek(target, options = {}) {
-    this.position = seekIndex(this.pairs, target, options.reverse === true || this.reverse === true);
+  _seek(target) {
+    this.cursor.seek(target);
   }
 
   async _close() {
-    this.pairs = [];
+    this.cursor.close();
   }
 }
 
 class QeedValueIterator extends AbstractValueIterator {
   constructor(db, options, pairs) {
     super(db, options);
-    this.pairs = pairs;
-    this.position = 0;
-    this.reverse = options.reverse === true;
+    this.cursor = new Cursor(pairs, options);
   }
 
   async _next() {
-    if (this.position >= this.pairs.length) return undefined;
-    const [, value] = this.pairs[this.position];
-    this.position += 1;
-    return value;
+    const entry = this.cursor.next();
+    return entry === undefined ? undefined : entry[1];
   }
 
-  _seek(target, options = {}) {
-    this.position = seekIndex(this.pairs, target, options.reverse === true || this.reverse === true);
+  _seek(target) {
+    this.cursor.seek(target);
   }
 
   async _close() {
-    this.pairs = [];
+    this.cursor.close();
   }
 }
 
