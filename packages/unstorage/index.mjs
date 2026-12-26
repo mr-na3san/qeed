@@ -20,9 +20,10 @@ export default defineDriver((options = {}) => {
   const namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
   const ttl = options.ttl === undefined ? undefined : Number(options.ttl);
 
-  const writeOptions = () => {
+  const writeOptions = (opts = {}) => {
     const write = { namespace };
-    if (ttl !== undefined && Number.isFinite(ttl) && ttl > 0) write.ttl = ttl;
+    const chosen = Number(opts !== null && typeof opts === 'object' && opts.ttl !== undefined ? opts.ttl : ttl);
+    if (Number.isFinite(chosen) && chosen > 0) write.ttl = chosen;
     return write;
   };
 
@@ -43,11 +44,11 @@ export default defineDriver((options = {}) => {
       const value = db.get(assertKey(key), { namespace });
       return value === undefined ? null : value;
     },
-    async setItem(key, value) {
-      db.set(assertKey(key), value === undefined ? null : value, writeOptions());
+    async setItem(key, value, opts = {}) {
+      db.set(assertKey(key), value === undefined ? null : value, writeOptions(opts));
     },
-    async setItemRaw(key, value) {
-      db.set(assertKey(key), value === undefined ? null : value, writeOptions());
+    async setItemRaw(key, value, opts = {}) {
+      db.set(assertKey(key), value === undefined ? null : value, writeOptions(opts));
     },
     async removeItem(key) {
       db.delete(assertKey(key), { namespace });

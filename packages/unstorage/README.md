@@ -42,6 +42,10 @@ A ttl is enforced by the file rather than by a timer in the process, so a key th
 - `getKeys()` returns the keys of the namespace in key order, read in one query. It is not a snapshot: a write made during iteration may or may not appear.
 - The driver does not implement unstorage's watch support, so `storage.watch()` reports changes through unstorage's own polling rather than from the file.
 
+## Changes
+
+**0.1.5** - the per-call `ttl` unstorage passes to `setItem` is applied, and `getMeta` reports the remaining time. Before, only the driver-level ttl was read, so a per-call ttl never expired.
+
 ## Tests
 
 ```bash
