@@ -1,6 +1,6 @@
 {
   "name": "@na3san/qeed-pino",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A pino transport and stream that write log lines into a Qeed file",
   "homepage": "https://mr-na3san.github.io/qeed-docs/",
   "repository": {

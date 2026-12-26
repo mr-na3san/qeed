@@ -17,7 +17,7 @@ const logger = pino({
 logger.info({ user: 7 }, 'signed in');
 ```
 
-As a stream, when you want the handle in your own process:
+As a stream, for the handle in the application's own process:
 
 ```js
 const Qeed = require('@na3san/qeed');
@@ -33,12 +33,12 @@ Each line pino writes becomes one row in a namespace, keyed `log:<time>:<sequenc
 
 | option | default | what it does |
 | --- | --- | --- |
-| `db` | none | a Qeed handle you own. When you pass one, the transport never opens or closes it. |
-| `file` | `logs.qeed` | the file to open when you do not pass a handle. |
+| `db` | none | a Qeed handle owned by the caller. When one is passed, the transport never opens or closes it. |
+| `file` | `logs.qeed` | the file to open when no handle is passed. |
 | `namespace` | `logs` | the Qeed namespace the lines land in. |
 | `keyPrefix` | `log:` | the prefix of every key. |
 | `ttlMs` | none | a retention window in milliseconds, applied to every row, so the file keeps the last N minutes rather than everything ever written. |
-| `preset`, `compression`, `encryptionKey`, `cacheEnabled` | none | passed to the handle the transport opens, and ignored when you pass `db`. |
+| `preset`, `compression`, `encryptionKey`, `cacheEnabled` | none | passed to the handle the transport opens, and ignored when `db` is passed. |
 
 A line that is not JSON is kept as `{ msg: line }` rather than dropped, so a stray write is still visible.
 
@@ -65,4 +65,4 @@ db.keys({ namespace: 'logs', prefix: 'log:01798' });           // one time range
 npm test
 ```
 
-The suite runs against the real `pino` package: a logger writing through the stream, the transport driven directly, a chunk carrying two lines, key order, a line that is not JSON, a retention ttl, a handle you pass in never being closed, the default file, and a namespace keeping the logs apart. One test drives pino's own transport worker end to end and reads the rows back.
+The suite runs against the real `pino` package: a logger writing through the stream, the transport driven directly, a chunk carrying two lines, key order, a line that is not JSON, a retention ttl, a handle passed in never being closed, the default file, and a namespace keeping the logs apart. One test drives pino's own transport worker end to end and reads the rows back.
