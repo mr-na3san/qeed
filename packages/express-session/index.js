@@ -38,6 +38,7 @@ class QeedSessionStore extends Store {
     this.namespace = options.namespace === undefined ? 'sessions' : String(options.namespace);
     this.prefix = options.prefix === undefined ? DEFAULT_PREFIX : String(options.prefix);
     this.ttlMs = options.ttlMs === undefined ? 24 * 60 * 60 * 1000 : Number(options.ttlMs);
+    this.pageSize = Number.isInteger(options.pageSize) && options.pageSize > 0 ? options.pageSize : 10_000;
     if (!Number.isInteger(this.ttlMs) || this.ttlMs < 1000) {
       throw new TypeError('ttlMs must be a whole number of milliseconds, at least 1000');
     }
@@ -131,7 +132,7 @@ class QeedSessionStore extends Store {
   clear(callback) {
     const done = typeof callback === 'function' ? callback : () => {};
     try {
-      for (const key of this.db.keys({ namespace: this.namespace, limit: 1_000_000 })) {
+      for (const key of this.#allKeys()) {
         this.db.delete(key, { namespace: this.namespace });
       }
       done(null);
@@ -142,11 +143,32 @@ class QeedSessionStore extends Store {
 
   all(callback) {
     try {
-      const entries = this.db.entries({ namespace: this.namespace, limit: 1_000_000 });
-      callback(null, entries.map(([, session]) => session));
+      callback(null, this.#allEntries().map(([, session]) => session));
     } catch (error) {
       callback(error);
     }
+  }
+
+  #pages() {
+    const rows = [];
+    let after = null;
+    for (;;) {
+      const options = { namespace: this.namespace, limit: this.pageSize };
+      if (after !== null) options.after = after;
+      const page = this.db.page(options);
+      for (const [key, value] of page.entries) rows.push([key, value]);
+      if (page.hasMore !== true || page.cursor === null) break;
+      after = page.cursor;
+    }
+    return rows;
+  }
+
+  #allKeys() {
+    return this.#pages().map(([key]) => key);
+  }
+
+  #allEntries() {
+    return this.#pages();
   }
 }
 
