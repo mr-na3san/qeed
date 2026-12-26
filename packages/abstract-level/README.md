@@ -36,6 +36,8 @@ Options: `db` (an open Qeed handle; when given, the level does not close it), `n
 
 ## Changes
 
+**0.1.10** - iteration and `clear()` page through the whole namespace instead of stopping at a fixed ceiling, so `clear()` cannot report success with rows still in the file. The page size is the `pageSize` option, 10,000 by default.
+
 **0.1.9** - six fixes found by attacking the published build. The manifest now declares the encoding the store keeps, so a Buffer value is refused with a clear error instead of coming back as the wrong type. Range filters let `gte` and `lte` win over `gt` and `lt`. `clear()` deletes no more than the limit it is given, counting from the end when the range is reversed. `seek()` inside a limited iterator moves over the whole range instead of the first page. `createIfMissing: false` refuses to create the file.
 
 - **0.1.5** — the manifest says `seek: true`, which is what the adapter implements and what `supports.seek` already reported; abstract-level hardcodes that flag, so the manifest was telling a different story from the behaviour. No code change beyond the manifest.

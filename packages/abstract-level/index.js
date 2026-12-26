@@ -5,7 +5,7 @@ const { AbstractLevel, AbstractIterator, AbstractKeyIterator, AbstractValueItera
 const Qeed = require('@na3san/qeed');
 
 const DEFAULT_NAMESPACE = 'level';
-const SNAPSHOT_LIMIT = 1_000_000;
+const DEFAULT_PAGE_SIZE = 10_000;
 
 function bytes(value) {
   if (typeof value === 'string') return Buffer.from(value, 'utf8');
@@ -127,6 +127,7 @@ class QeedLevel extends AbstractLevel {
     if (settings.createIfMissing === false && this.location !== ':memory:' && !fs.existsSync(this.location)) {
       throw new Error(`Database file does not exist: ${this.location}`);
     }
+    this.pageSize = Number.isInteger(settings.pageSize) && settings.pageSize > 0 ? settings.pageSize : DEFAULT_PAGE_SIZE;
     this.db = new Qeed(this.location, settings.createIfMissing === false ? { fileMustExist: true } : {});
   }
 
@@ -138,7 +139,17 @@ class QeedLevel extends AbstractLevel {
   }
 
   #entries() {
-    return this.db.entries({ namespace: this.namespace, limit: SNAPSHOT_LIMIT });
+    const rows = [];
+    let after = null;
+    for (;;) {
+      const options = { namespace: this.namespace, limit: this.pageSize };
+      if (after !== null) options.after = after;
+      const page = this.db.page(options);
+      for (const [key, value] of page.entries) rows.push([key, value]);
+      if (page.hasMore !== true || page.cursor === null) break;
+      after = page.cursor;
+    }
+    return rows;
   }
 
   #snapshot(options = {}) {
