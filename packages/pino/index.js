@@ -1,6 +1,7 @@
 'use strict';
 
 const { Writable } = require('node:stream');
+const { randomBytes } = require('node:crypto');
 const Qeed = require('@na3san/qeed');
 
 const DEFAULT_FILE = 'logs.qeed';
@@ -29,6 +30,7 @@ function createWriter(options = {}) {
   const keyPrefix = options.keyPrefix === undefined ? 'log:' : String(options.keyPrefix);
   const store = options.store === undefined ? true : options.store !== false;
   let sequence = 0;
+  const writerId = randomBytes(4).toString('hex');
 
   const writeLine = (line) => {
     const text = typeof line === 'string' ? line.replace(/\n$/, '') : String(line);
@@ -43,7 +45,7 @@ function createWriter(options = {}) {
     if (store !== true) return;
     const time = typeof record.time === 'number' ? record.time : Date.now();
     sequence += 1;
-    const key = `${keyPrefix}${String(time).padStart(14, '0')}:${String(sequence).padStart(8, '0')}`;
+    const key = `${keyPrefix}${String(time).padStart(14, '0')}:${String(sequence).padStart(8, '0')}:${writerId}`;
     const write = { namespace };
     if (ttlMs !== undefined && Number.isFinite(ttlMs) && ttlMs > 0) write.ttl = ttlMs;
     db.set(key, record, write);

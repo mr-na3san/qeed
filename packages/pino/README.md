@@ -59,6 +59,10 @@ db.keys({ namespace: 'logs', prefix: 'log:01798' });           // one time range
 - The transport opens the file in its worker process. Two processes writing the same file is supported by the store, but the retention sweep is not a coordination point: each process only applies the ttl to the rows it writes.
 - `flushSync` is a no-op, because every write is already committed when `write` returns.
 
+## Changes
+
+**0.1.4** - each writer carries a random id in its record key, so two streams writing in the same millisecond no longer overwrite each other.
+
 ## Tests
 
 ```bash
