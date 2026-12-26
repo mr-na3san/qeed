@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release. The API, the file format and the behaviour are what 0.39.7 shipped.
+
+### Stability
+
+- The schema stays version 3, so a file written by 0.3.0 opens here with no migration, and a file written here opens in 0.3.0.
+- The public surface is the methods on a handle, the `@na3san/qeed/*` subpaths, the `qeed` command and the option keys the tables accept. A change to any of them from here is a major version.
+
 ## 0.39.7
 
 No library code changed in this release.
