@@ -13,10 +13,11 @@ const make = (options = {}) => {
   return { db, store, keyv: new Keyv({ store }) };
 };
 
-test('Keyv keeps the store instead of bridging it', () => {
-  const { db, keyv } = make();
-  assert.equal(keyv.store.constructor.name, 'QeedKeyvStore');
-  assert.equal(keyv.store.capabilities.expires, true);
+test('Keyv bridges the store so it can prefix keys per instance', () => {
+  const { db, store, keyv } = make();
+  assert.equal(keyv.store.constructor.name, 'KeyvBridgeAdapter');
+  assert.equal(store.capabilities, undefined);
+  assert.equal('namespace' in store, false);
   db.close();
 });
 

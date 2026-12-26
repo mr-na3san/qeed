@@ -1,6 +1,11 @@
-import { keyvStorageCapability } from 'keyv';
+import { ValidationError } from '@na3san/qeed';
 
 const DEFAULT_NAMESPACE = 'keyv';
+const NAMESPACE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
+const NAMESPACE_MESSAGE = 'Namespace must be 1-64 characters of letters, digits, dot, colon, underscore or hyphen, starting with a letter or digit';
+const NAMESPACE_SEPARATOR = '::';
+const ABSOLUTE_THRESHOLD = 1e12;
+const TIMESTAMP_FLOOR = 1577836800000;
 
 const assertHandle = (db) => {
   if (db === null || typeof db !== 'object' || typeof db.get !== 'function' || typeof db.set !== 'function') {
@@ -19,29 +24,25 @@ export class QeedKeyvStore {
   constructor(options = {}) {
     assertHandle(options.db);
     this.db = options.db;
-    this.#namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
+    const namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : options.namespace;
+    if (typeof namespace !== 'string' || !NAMESPACE_PATTERN.test(namespace)) throw new ValidationError(NAMESPACE_MESSAGE);
+    if (namespace.includes(NAMESPACE_SEPARATOR)) {
+      throw new TypeError(`A namespace cannot contain ${NAMESPACE_SEPARATOR}: ${namespace}`);
+    }
+    this.#namespace = namespace;
     this.ttl = options.ttl === undefined ? undefined : Number(options.ttl);
     this.opts = { namespace: this.#namespace };
     if (options.ttl !== undefined) this.opts.ttl = Number(options.ttl);
   }
 
-  get namespace() {
-    return this.#namespace;
-  }
-
-  set namespace(value) {
-    return undefined;
-  }
-
-  get capabilities() {
-    return keyvStorageCapability(this);
-  }
-
-  #ttlFor(expires) {
-    if (expires === undefined || expires === null) return this.ttl;
-    const at = Number(expires);
+  #ttlFor(value) {
+    if (value === undefined || value === null) return this.ttl;
+    const at = Number(value);
     if (!Number.isFinite(at)) return this.ttl;
-    const remaining = at - Date.now();
+    if (at >= ABSOLUTE_THRESHOLD && at < TIMESTAMP_FLOOR) {
+      throw new RangeError(`A ttl of ${at} is above the relative range and below any real timestamp; pass milliseconds under ${ABSOLUTE_THRESHOLD} or an absolute timestamp`);
+    }
+    const remaining = at >= ABSOLUTE_THRESHOLD ? at - Date.now() : at;
     if (remaining <= 0) return null;
     return remaining;
   }
@@ -81,7 +82,9 @@ export class QeedKeyvStore {
         return [assertKey(entry[0]), entry[1] === undefined ? null : entry[1], expires];
       }
       if (entry !== null && typeof entry === 'object' && 'key' in entry) {
-        const entryExpires = entry.expires === undefined || entry.expires === null ? expires : entry.expires;
+        const entryExpires = entry.ttl === undefined || entry.ttl === null
+          ? (entry.expires === undefined || entry.expires === null ? expires : entry.expires)
+          : entry.ttl;
         return [assertKey(entry.key), entry.value === undefined ? null : entry.value, entryExpires];
       }
       throw new TypeError(shape);
@@ -115,9 +118,8 @@ export class QeedKeyvStore {
     this.db.clear({ namespace: this.#namespace });
   }
 
-  async *iterator(namespace) {
-    const target = namespace === undefined ? this.namespace : String(namespace);
-    for (const [key, value] of this.db.entries({ namespace: target })) {
+  async *iterator() {
+    for (const [key, value] of this.db.entries({ namespace: this.#namespace })) {
       yield [key, value];
     }
   }

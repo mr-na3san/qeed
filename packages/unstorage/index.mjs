@@ -22,8 +22,8 @@ export default defineDriver((options = {}) => {
 
   const writeOptions = (opts = {}) => {
     const write = { namespace };
-    const chosen = Number(opts !== null && typeof opts === 'object' && opts.ttl !== undefined ? opts.ttl : ttl);
-    if (Number.isFinite(chosen) && chosen > 0) write.ttl = chosen;
+    const seconds = Number(opts !== null && typeof opts === 'object' && opts.ttl !== undefined ? opts.ttl : ttl);
+    if (Number.isFinite(seconds) && seconds > 0) write.ttl = Math.round(seconds * 1000);
     return write;
   };
 
@@ -59,7 +59,9 @@ export default defineDriver((options = {}) => {
     async getMeta(key) {
       const info = db.inspect(assertKey(key), { namespace });
       if (info === undefined || info === null) return {};
-      return info.expiresAt === null || info.expiresAt === undefined ? {} : { ttl: Math.max(0, info.expiresAt - Date.now()) };
+      if (info.expiresAt === null || info.expiresAt === undefined) return {};
+      const remainingMs = Math.max(0, info.expiresAt - Date.now());
+      return { ttl: Math.ceil(remainingMs / 1000) };
     },
     async clear() {
       db.clear({ namespace });

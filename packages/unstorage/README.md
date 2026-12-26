@@ -28,7 +28,7 @@ The options are:
 | --- | --- | --- |
 | `db` | none, required | a Qeed handle owned by the caller. The driver never opens or closes it. |
 | `namespace` | `'unstorage'` | the Qeed namespace the storage lives in, so two mounts can share one file and stay apart. |
-| `ttl` | none | a time to live in milliseconds applied to every write. |
+| `ttl` | none | a time to live in seconds, applied to every write, the unit unstorage uses. |
 
 ## What is stored, and what is not
 
@@ -44,7 +44,7 @@ A ttl is enforced by the file rather than by a timer in the process, so a key th
 
 ## Changes
 
-**0.1.5** - the per-call `ttl` unstorage passes to `setItem` is applied, and `getMeta` reports the remaining time. Before, only the driver-level ttl was read, so a per-call ttl never expired.
+**0.1.6** - the ttl is read and reported in seconds, the unit unstorage uses in every driver and in its own types. A `ttl: 3600` now means an hour instead of 3.6 seconds, `getMeta` answers seconds, and the per-call ttl reaches the write.
 
 ## Tests
 

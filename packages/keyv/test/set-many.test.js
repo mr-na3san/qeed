@@ -38,3 +38,32 @@ test('setMany still takes pairs, and writes nothing when one entry is malformed'
   assert.equal(await store.get('ok'), undefined);
   db.close();
 });
+
+test('a setMany ttl expires the stored rows, not only the read', async () => {
+  const db = new Qeed(':memory:');
+  const store = new QeedKeyvStore({ db, namespace: 'batch' });
+  const keyv = new Keyv({ store });
+  keyv.on('error', () => {});
+  const entries = Array.from({ length: 50 }, (unused, index) => ({ key: `row:${index}`, value: index, ttl: 40 }));
+  await keyv.setMany(entries);
+  assert.equal(db.count({ namespace: 'batch' }), 50);
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  db.runMaintenance();
+  assert.equal(db.count({ namespace: 'batch' }), 0);
+  assert.equal(await keyv.get('row:0'), undefined);
+  db.close();
+});
+
+test('a set ttl expires the stored row, not only the read', async () => {
+  const db = new Qeed(':memory:');
+  const store = new QeedKeyvStore({ db, namespace: 'single' });
+  const keyv = new Keyv({ store });
+  keyv.on('error', () => {});
+  await keyv.set('one', 'value', 40);
+  assert.equal(db.count({ namespace: 'single' }), 1);
+  await new Promise((resolve) => setTimeout(resolve, 90));
+  db.runMaintenance();
+  assert.equal(db.count({ namespace: 'single' }), 0);
+  assert.equal(await keyv.get('one'), undefined);
+  db.close();
+});
