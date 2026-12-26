@@ -1,6 +1,6 @@
 {
   "name": "@na3san/qeed-keyv",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A Keyv store backed by Qeed",
   "homepage": "https://mr-na3san.github.io/qeed-docs/",
   "repository": {
@@ -36,10 +36,10 @@
   },
   "peerDependencies": {
     "keyv": "^6.0.0",
-    "@na3san/qeed": ">=0.22.0 <1.0.0"
+    "@na3san/qeed": ">=0.39.7 <1.0.0"
   },
   "devDependencies": {
-    "@na3san/qeed": "^0.36.0",
+    "@na3san/qeed": "^0.39.7",
     "keyv": "^6.2.0"
   },
   "engines": {
