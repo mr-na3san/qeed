@@ -1,6 +1,6 @@
 # @na3san/qeed-express-session
 
-An `express-session` store backed by [Qeed](https://www.npmjs.com/package/@na3san/qeed). Sessions live in the same SQLite file as the rest of your data, expire through the store's own TTL rather than a sweeper you have to run, and survive a restart because they are rows, not memory.
+An `express-session` store backed by [Qeed](https://www.npmjs.com/package/@na3san/qeed). Sessions live in the same SQLite file as the rest of the application's data, expire through the store's own TTL rather than a sweeper the application runs, and survive a restart because they are rows, not memory.
 
 ```js
 const session = require('express-session');
@@ -19,7 +19,7 @@ app.use(session({
 
 ## Changes
 
-- **0.1.4** — two limits written down rather than changed, both found by attacking 0.1.3. `length()` and `all()` count and return everything in the store's namespace, not only keys carrying the session prefix, so pointing the store at a namespace you also use for something else makes both numbers larger than the session count; and `clear()` reads at most 1,000,000 keys before it stops, so a store holding more sessions than that keeps the rest. Neither is a code change: the namespace is the store's own by contract, and a loop that pages would delete a session written during the clear. No code change.
+- **0.1.4** — two limits written down rather than changed, both found by attacking 0.1.3. `length()` and `all()` count and return everything in the store's namespace, not only keys carrying the session prefix, so pointing the store at a namespace also used for something else makes both numbers larger than the session count; and `clear()` reads at most 1,000,000 keys before it stops, so a store holding more sessions than that keeps the rest. Neither is a code change: the namespace is the store's own by contract, and a loop that pages would delete a session written during the clear. No code change.
 - **0.1.3** — the Qeed peer range is `>=0.22.0 <1.0.0`, so a Qeed release no longer breaks installation of this package. Tested against Qeed 0.23.0. No code change.
 - **0.1.1** — the link to Qeed points at the published package rather than a path that does not exist once the package is installed from npm. No code change.
 
@@ -39,16 +39,16 @@ Options: `db` (required, an open Qeed handle), `namespace` (default `sessions`),
 
 ## What it does not do, and what to know
 
-- **Single process by default, and a second process sees stale sessions unless you say otherwise.** The handle you pass in has its own read cache, and with the default `cacheConsistency: 'process'` a session this process has already read is served from that cache, so another process's write is invisible to it until it re-reads from the file. A multi-process deployment must open the handle with `cacheConsistency: 'file'`:
+- **Single process by default, and a second process sees stale sessions unless the option is set.** The handle passed in has its own read cache, and with the default `cacheConsistency: 'process'` a session this process has already read is served from that cache, so another process's write is invisible to it until it re-reads from the file. A multi-process deployment must open the handle with `cacheConsistency: 'file'`:
 
   ```js
   const db = new Qeed('app.sqlite', { cacheConsistency: 'file' });
   ```
 
-  Without it, two processes can both hold a session, one logs out, and the other keeps serving it. This package does not set the option for you: the handle is yours and other code shares it. Either way it is a file rather than a server: a container with an ephemeral disk loses sessions when it is replaced, and a network filesystem is not a supported home for the file.
-- **One namespace, and the store treats it as its own.** Every session lives under `namespace`, keyed `prefix + sid`, and `length()`/`all()`/`clear()` work on the namespace rather than on the prefix: a store pointed at a namespace you also use for something else counts those keys, returns them, and takes them with it on a clear. Give it a namespace of its own. `clear()` reads at most 1,000,000 keys in one pass, so a store holding more sessions than that keeps the rest until the next clear. Point it at its own namespace.
+  Without it, two processes can both hold a session, one logs out, and the other keeps serving it. This package does not set the option: the handle belongs to the caller and other code shares it. Either way it is a file rather than a server: a container with an ephemeral disk loses sessions when it is replaced, and a network filesystem is not a supported home for the file.
+- **One namespace, and the store treats it as its own.** Every session lives under `namespace`, keyed `prefix + sid`, and `length()`/`all()`/`clear()` work on the namespace rather than on the prefix: a store pointed at a namespace also used for something else counts those keys, returns them, and takes them with it on a clear. Give it a namespace of its own. `clear()` reads at most 1,000,000 keys in one pass, so a store holding more sessions than that keeps the rest until the next clear. Point it at its own namespace.
 - **A failed write is reported, not swallowed.** If the store cannot write, `set` calls back with the error and `express-session` decides what to do; the session is not stored. A failed `get` calls back with the error rather than answering "no session", so a database problem does not look like a logout.
-- **Sessions are stored as encoded values, not JSON strings you can read.** Qeed encodes them; read them back through the store or through `db.get(key, { namespace })`.
+- **Sessions are stored as encoded values, not JSON strings that can be read directly.** Qeed encodes them; read them back through the store or through `db.get(key, { namespace })`.
 - **No session id regeneration, no cookie handling, no signing.** That is `express-session`'s job; this package is only the store.
 - **TTL, not a sweep.** Expiry is enforced by Qeed's own sweep, so an expired session stops being returned even before its row is removed.
 
