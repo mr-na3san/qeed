@@ -61,6 +61,8 @@ db.keys({ namespace: 'logs', prefix: 'log:01798' });           // one time range
 
 ## Changes
 
+**0.1.5** - a line split across two chunks is held until its newline arrives, including a multi-byte character split across chunks, and a trailing line is written when the stream closes.
+
 **0.1.4** - each writer carries a random id in its record key, so two streams writing in the same millisecond no longer overwrite each other.
 
 ## Tests

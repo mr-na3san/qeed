@@ -2,6 +2,7 @@
 
 const { Writable } = require('node:stream');
 const { randomBytes } = require('node:crypto');
+const { StringDecoder } = require('node:string_decoder');
 const Qeed = require('@na3san/qeed');
 
 const DEFAULT_FILE = 'logs.qeed';
@@ -31,6 +32,8 @@ function createWriter(options = {}) {
   const store = options.store === undefined ? true : options.store !== false;
   let sequence = 0;
   const writerId = randomBytes(4).toString('hex');
+  const decoder = new StringDecoder('utf8');
+  let pending = '';
 
   const writeLine = (line) => {
     const text = typeof line === 'string' ? line.replace(/\n$/, '') : String(line);
@@ -51,21 +54,38 @@ function createWriter(options = {}) {
     db.set(key, record, write);
   };
 
+  const writeChunk = (chunk) => {
+    pending += typeof chunk === 'string' ? chunk : decoder.write(chunk);
+    let newline = pending.indexOf('\n');
+    while (newline !== -1) {
+      const line = pending.slice(0, newline);
+      pending = pending.slice(newline + 1);
+      if (line.trim().length > 0) writeLine(line);
+      newline = pending.indexOf('\n');
+    }
+  };
+
+  const flush = () => {
+    const rest = pending + decoder.end();
+    pending = '';
+    if (rest.trim().length > 0) writeLine(rest);
+  };
+
   return {
     db,
     namespace,
     writeLine,
+    writeChunk,
+    flush,
     close() {
+      flush();
       if (owned) db.close();
     }
   };
 }
 
 const writeChunk = (writer, chunk) => {
-  const text = chunk.toString('utf8');
-  for (const line of text.split('\n')) {
-    if (line.trim().length > 0) writer.writeLine(line);
-  }
+  writer.writeChunk(chunk);
 };
 
 function createStream(options = {}) {
