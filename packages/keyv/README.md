@@ -47,6 +47,10 @@ A ttl becomes Qeed's `ttl`, so expiry is enforced by the file rather than by a t
 - There is no `Keyv` serialization or compression layer of its own: use Qeed's `compression: 'auto'` or `encryptionKey` on the handle, which apply to everything in the file rather than to this namespace alone.
 - `iterator()` reads the namespace through Qeed's `entries()`, which walks it in key order. It is not a snapshot: a write made during iteration may or may not appear.
 
+## Changes
+
+**0.1.4** - `setMany` takes the entry objects Keyv 6 sends as well as `[key, value]` pairs, honours each entry's expiry and writes in one transaction. Before, every `setMany` threw inside Keyv and nothing was stored.
+
 ## Tests
 
 ```bash

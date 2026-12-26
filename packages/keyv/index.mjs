@@ -56,12 +56,24 @@ export class QeedKeyvStore {
   }
 
   async setMany(entries, expires) {
-    if (!Array.isArray(entries)) throw new TypeError('setMany needs an array of [key, value] pairs');
+    if (!Array.isArray(entries)) throw new TypeError('setMany needs an array of entries');
+    const shape = 'setMany entries are [key, value] pairs or objects with a key and a value';
     const rows = entries.map((entry) => {
-      if (!Array.isArray(entry) || entry.length !== 2) throw new TypeError('setMany needs an array of [key, value] pairs');
-      return [assertKey(entry[0]), entry[1] === undefined ? null : entry[1]];
+      if (Array.isArray(entry)) {
+        if (entry.length !== 2) throw new TypeError(shape);
+        return [assertKey(entry[0]), entry[1] === undefined ? null : entry[1], expires];
+      }
+      if (entry !== null && typeof entry === 'object' && 'key' in entry) {
+        const entryExpires = entry.expires === undefined || entry.expires === null ? expires : entry.expires;
+        return [assertKey(entry.key), entry.value === undefined ? null : entry.value, entryExpires];
+      }
+      throw new TypeError(shape);
     });
-    this.db.mset(rows, this.#writeOptions(expires));
+    this.db.transaction(() => {
+      for (const [key, value, entryExpires] of rows) {
+        this.db.set(key, value, this.#writeOptions(entryExpires));
+      }
+    });
     return true;
   }
 
