@@ -60,7 +60,7 @@ class QeedLevel extends AbstractLevel {
 
   #assertKey(key) {
     if (typeof key !== 'string') {
-      throw new TypeError('Qeed keys are strings: this backend does not accept Buffer keys, because the store holds text keys and a buffer would need an encoding the package does not choose for you');
+      throw new TypeError('Qeed keys are strings: this backend does not accept Buffer keys, because the store holds text keys and a buffer would need an encoding the package does not choose on behalf of the caller');
     }
     return key;
   }

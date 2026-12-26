@@ -21,13 +21,13 @@ for await (const [key, value] of db.iterator({ gte: 'user:', lt: 'user;' })) {
 - `getSync` and the other synchronous entry points that `abstract-level` 3.x actually exposes work, because Qeed is synchronous. There is no `hasSync` in 3.x, so there is none here either.
 - A `batch` runs in one Qeed transaction, so a batch that throws leaves nothing behind.
 - A sublevel is a prefix over the same namespace, so `sublevel('users')` and its parent share one store.
-- A key lives under `namespace` (default `level`), so a Level store and your own keys can share the file without colliding.
+- A key lives under `namespace` (default `level`), so a Level store and application keys can share the file without colliding.
 
 Options: `db` (an open Qeed handle; when given, the level does not close it), `namespace` (default `level`), plus the usual `abstract-level` options.
 
 ## What it does not do, and what to know
 
-- **Keys are strings only.** A Buffer key is refused with a `TypeError` rather than encoded silently: the store holds text keys, and picking an encoding for you would make two different Buffers collide or a round-trip change the key. Encode a Buffer yourself (`key.toString('hex')`, base64, whatever suits) and the key is a string like any other.
+- **Keys are strings only.** A Buffer key is refused with a `TypeError` rather than encoded silently: the store holds text keys, and choosing an encoding silently would make two different Buffers collide or a round-trip change the key. Encode a Buffer yourself (`key.toString('hex')`, base64, whatever suits) and the key is a string like any other.
 - **Values are strings or Buffers.** The encodings are `utf8` and `buffer`; an object stored with the default encoding is stringified by JavaScript, not by this package. `JSON.stringify` on the way in and `JSON.parse` on the way out is the caller's job, or pass `valueEncoding: 'json'` once a json encoding is registered with `abstract-level`.
 - **An iterator is a snapshot of keys taken when it is created**, filtered for the range and reversed in memory. A write that lands while an iterator is open is not in that iteration, which is stricter than Level's snapshot semantics and cheaper than holding a read transaction for the life of a cursor.
 - **`clear(options)` honours the range it is given**, and empties the whole namespace only when it is given no range. Other namespaces are untouched either way. Clearing a sublevel clears that sublevel's keys and leaves the parent's alone, because a sublevel clear arrives as a prefix range.
@@ -48,7 +48,7 @@ Options: `db` (an open Qeed handle; when given, the level does not close it), `n
 
 What that range means, honestly: this package is tested against the Qeed release it shipped with, and it uses only documented API. Any 0.x above the floor is expected to work, and the pairing that was actually tested is named in this README's release line. If a Qeed minor ever changed one of those methods, that would be a break in Qeed's own promise rather than something this range hides.
 
-**This targets `abstract-level` 3.x.** The hooks it implements are the 3.x ones (`_open`, `_get`, `_put`, `_del`, `_batch`, `_clear`, `_iterator`, plus the synchronous `_getSync`). `abstract-level` 2.x has a different hook shape and is not claimed or tested here: if you are on 2.x, this package is not the one you want, and a 2.x backend would be a separate implementation rather than a compatibility shim.
+**This targets `abstract-level` 3.x.** The hooks it implements are the 3.x ones (`_open`, `_get`, `_put`, `_del`, `_batch`, `_clear`, `_iterator`, plus the synchronous `_getSync`). `abstract-level` 2.x has a different hook shape and is not claimed or tested here: on 2.x this package does not apply, and a 2.x backend would be a separate implementation rather than a compatibility shim.
 
 ## Development
 
