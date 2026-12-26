@@ -49,6 +49,8 @@ A ttl becomes Qeed's `ttl`, so expiry is enforced by the file rather than by a t
 
 ## Changes
 
+**0.1.5** - the store keeps the namespace it was constructed with, so Keyv setting `store.namespace` no longer moves two stores into one namespace. An `expires` already in the past deletes the key instead of writing a row that never expires.
+
 **0.1.4** - `setMany` takes the entry objects Keyv 6 sends as well as `[key, value]` pairs, honours each entry's expiry and writes in one transaction. Before, every `setMany` threw inside Keyv and nothing was stored.
 
 ## Tests

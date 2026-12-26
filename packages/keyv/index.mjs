@@ -14,13 +14,23 @@ const assertKey = (key) => {
 };
 
 export class QeedKeyvStore {
+  #namespace;
+
   constructor(options = {}) {
     assertHandle(options.db);
     this.db = options.db;
-    this.namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
+    this.#namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
     this.ttl = options.ttl === undefined ? undefined : Number(options.ttl);
-    this.opts = { namespace: this.namespace };
+    this.opts = { namespace: this.#namespace };
     if (options.ttl !== undefined) this.opts.ttl = Number(options.ttl);
+  }
+
+  get namespace() {
+    return this.#namespace;
+  }
+
+  set namespace(value) {
+    return undefined;
   }
 
   get capabilities() {
@@ -31,27 +41,34 @@ export class QeedKeyvStore {
     if (expires === undefined || expires === null) return this.ttl;
     const at = Number(expires);
     if (!Number.isFinite(at)) return this.ttl;
-    return Math.max(0, at - Date.now());
+    const remaining = at - Date.now();
+    if (remaining <= 0) return null;
+    return remaining;
   }
 
   #writeOptions(expires) {
-    const options = { namespace: this.namespace };
+    const options = { namespace: this.#namespace };
     const ttl = this.#ttlFor(expires);
-    if (ttl !== undefined && ttl > 0) options.ttl = ttl;
+    if (ttl !== undefined && ttl !== null && ttl > 0) options.ttl = ttl;
     return options;
   }
 
   async get(key) {
-    return this.db.get(assertKey(key), { namespace: this.namespace });
+    return this.db.get(assertKey(key), { namespace: this.#namespace });
   }
 
   async getMany(keys) {
     if (!Array.isArray(keys)) throw new TypeError('getMany needs an array of keys');
-    return this.db.mget(keys.map(assertKey), { namespace: this.namespace });
+    return this.db.mget(keys.map(assertKey), { namespace: this.#namespace });
   }
 
   async set(key, value, expires) {
-    this.db.set(assertKey(key), value === undefined ? null : value, this.#writeOptions(expires));
+    const name = assertKey(key);
+    if (this.#ttlFor(expires) === null) {
+      this.db.delete(name, { namespace: this.#namespace });
+      return true;
+    }
+    this.db.set(name, value === undefined ? null : value, this.#writeOptions(expires));
     return true;
   }
 
@@ -71,6 +88,10 @@ export class QeedKeyvStore {
     });
     this.db.transaction(() => {
       for (const [key, value, entryExpires] of rows) {
+        if (this.#ttlFor(entryExpires) === null) {
+          this.db.delete(key, { namespace: this.#namespace });
+          continue;
+        }
         this.db.set(key, value, this.#writeOptions(entryExpires));
       }
     });
@@ -78,20 +99,20 @@ export class QeedKeyvStore {
   }
 
   async delete(key) {
-    return this.db.delete(assertKey(key), { namespace: this.namespace });
+    return this.db.delete(assertKey(key), { namespace: this.#namespace });
   }
 
   async deleteMany(keys) {
     if (!Array.isArray(keys)) throw new TypeError('deleteMany needs an array of keys');
-    return this.db.deleteMany(keys.map(assertKey), { namespace: this.namespace });
+    return this.db.deleteMany(keys.map(assertKey), { namespace: this.#namespace });
   }
 
   async has(key) {
-    return this.db.has(assertKey(key), { namespace: this.namespace });
+    return this.db.has(assertKey(key), { namespace: this.#namespace });
   }
 
   async clear() {
-    this.db.clear({ namespace: this.namespace });
+    this.db.clear({ namespace: this.#namespace });
   }
 
   async *iterator(namespace) {
@@ -102,7 +123,7 @@ export class QeedKeyvStore {
   }
 
   get size() {
-    return this.db.count({ namespace: this.namespace });
+    return this.db.count({ namespace: this.#namespace });
   }
 
   async disconnect() {
