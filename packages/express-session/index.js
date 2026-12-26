@@ -8,6 +8,25 @@ function createStore(options = {}) {
   return new QeedSessionStore(options);
 }
 
+function cookieData(cookie) {
+  if (cookie === null || typeof cookie !== 'object') return cookie;
+  const data = cookie.data !== null && typeof cookie.data === 'object' ? { ...cookie.data } : { ...cookie };
+  const expires = cookie.expires;
+  if (expires instanceof Date) data.expires = expires.toISOString();
+  else if (expires !== undefined && expires !== null) data.expires = expires;
+  delete data._expires;
+  return data;
+}
+
+function toStorable(session) {
+  if (session === null || typeof session !== 'object') throw new TypeError('A session must be an object');
+  const copy = {};
+  for (const key of Object.keys(session)) {
+    copy[key] = key === 'cookie' ? cookieData(session.cookie) : session[key];
+  }
+  return JSON.parse(JSON.stringify(copy));
+}
+
 class QeedSessionStore extends Store {
   constructor(options = {}) {
     super();
@@ -64,7 +83,7 @@ class QeedSessionStore extends Store {
         done(null);
         return;
       }
-      this.db.set(key, session, { namespace: this.namespace, ttl });
+      this.db.set(key, toStorable(session), { namespace: this.namespace, ttl });
       done(null);
     } catch (error) {
       done(error);

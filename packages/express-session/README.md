@@ -19,6 +19,8 @@ app.use(session({
 
 ## Changes
 
+**0.1.8** - a real express-session `Session` is stored again. The store copies the session into a plain object and keeps the cookie expiry, instead of handing the store a class instance it refuses.
+
 - **0.1.4** — two limits written down rather than changed, both found by attacking 0.1.3. `length()` and `all()` count and return everything in the store's namespace, not only keys carrying the session prefix, so pointing the store at a namespace also used for something else makes both numbers larger than the session count; and `clear()` reads at most 1,000,000 keys before it stops, so a store holding more sessions than that keeps the rest. Neither is a code change: the namespace is the store's own by contract, and a loop that pages would delete a session written during the clear. No code change.
 - **0.1.3** — the Qeed peer range is `>=0.22.0 <1.0.0`, so a Qeed release no longer breaks installation of this package. Tested against Qeed 0.23.0. No code change.
 - **0.1.1** — the link to Qeed points at the published package rather than a path that does not exist once the package is installed from npm. No code change.
