@@ -26,7 +26,7 @@ The options are:
 
 | option | default | what it does |
 | --- | --- | --- |
-| `db` | none, required | a Qeed handle you own. The driver never opens or closes it. |
+| `db` | none, required | a Qeed handle owned by the caller. The driver never opens or closes it. |
 | `namespace` | `'unstorage'` | the Qeed namespace the storage lives in, so two mounts can share one file and stay apart. |
 | `ttl` | none | a time to live in milliseconds applied to every write. |
 
@@ -39,7 +39,7 @@ A ttl is enforced by the file rather than by a timer in the process, so a key th
 ## The honest limits
 
 - Every read is a SQLite read and every write is a transaction. That is fast for a cache that fits the page cache and slower than an in-memory map in a hot loop; `cacheEntries` on the handle is the knob for reads that dominate.
-- `getKeys()` returns the keys of the namespace in key order, read in one query. It is not a snapshot: a write made while you iterate may or may not appear.
+- `getKeys()` returns the keys of the namespace in key order, read in one query. It is not a snapshot: a write made during iteration may or may not appear.
 - The driver does not implement unstorage's watch support, so `storage.watch()` reports changes through unstorage's own polling rather than from the file.
 
 ## Tests
