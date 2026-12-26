@@ -1,6 +1,6 @@
 {
   "name": "@na3san/qeed-unstorage",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "An unstorage driver backed by Qeed",
   "homepage": "https://mr-na3san.github.io/qeed-docs/",
   "repository": {
@@ -36,10 +36,10 @@
   },
   "peerDependencies": {
     "unstorage": "^1.0.0",
-    "@na3san/qeed": ">=0.39.7 <1.0.0"
+    "@na3san/qeed": ">=1.0.0 <2.0.0"
   },
   "devDependencies": {
-    "@na3san/qeed": "^0.39.7",
+    "@na3san/qeed": "^1.0.0",
     "unstorage": "^1.17.0"
   },
   "engines": {
