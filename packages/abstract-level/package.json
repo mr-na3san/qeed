@@ -1,6 +1,6 @@
 {
   "name": "@na3san/qeed-abstract-level",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "An abstract-level backend for Qeed",
   "homepage": "https://mr-na3san.github.io/qeed-docs/",
   "repository": {
@@ -30,10 +30,10 @@
   },
   "peerDependencies": {
     "abstract-level": "^3.1.1",
-    "@na3san/qeed": ">=0.22.0 <1.0.0"
+    "@na3san/qeed": ">=0.39.7 <1.0.0"
   },
   "devDependencies": {
-    "@na3san/qeed": "^0.22.0",
+    "@na3san/qeed": "^0.39.7",
     "abstract-level": "^3.1.1"
   },
   "engines": {
