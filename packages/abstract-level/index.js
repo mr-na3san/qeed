@@ -82,6 +82,11 @@ function limitOf(options) {
   return Number.isInteger(options.limit) && options.limit >= 0 ? options.limit : -1;
 }
 
+function pageSizeOf(options) {
+  const size = options === null || options === undefined ? undefined : options.pageSize;
+  return Number.isInteger(size) && size > 0 ? size : DEFAULT_PAGE_SIZE;
+}
+
 class Cursor {
   constructor(pairs, options) {
     this.pairs = pairs;
@@ -119,15 +124,16 @@ class QeedLevel extends AbstractLevel {
     this.namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
     this.ownsHandle = options.db === undefined || options.db === null;
     this.db = options.db === undefined || options.db === null ? null : options.db;
+    this.pageSize = pageSizeOf(options);
   }
 
   async _open(options = {}) {
-    if (this.db !== null) return;
     const settings = { ...(this.options || {}), ...options };
+    this.pageSize = pageSizeOf(settings);
+    if (this.db !== null) return;
     if (settings.createIfMissing === false && this.location !== ':memory:' && !fs.existsSync(this.location)) {
       throw new Error(`Database file does not exist: ${this.location}`);
     }
-    this.pageSize = Number.isInteger(settings.pageSize) && settings.pageSize > 0 ? settings.pageSize : DEFAULT_PAGE_SIZE;
     this.db = new Qeed(this.location, settings.createIfMissing === false ? { fileMustExist: true } : {});
   }
 

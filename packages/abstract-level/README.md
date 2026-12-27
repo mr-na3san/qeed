@@ -23,7 +23,7 @@ for await (const [key, value] of db.iterator({ gte: 'user:', lt: 'user;' })) {
 - A sublevel is a prefix over the same namespace, so `sublevel('users')` and its parent share one store.
 - A key lives under `namespace` (default `level`), so a Level store and application keys can share the file without colliding.
 
-Options: `db` (an open Qeed handle; when given, the level does not close it), `namespace` (default `level`), plus the usual `abstract-level` options.
+Options: `db` (an open Qeed handle; when given, the level does not close it), `namespace` (default `level`), `pageSize` (default 10,000, how many keys a paging pass reads at a time), plus the usual `abstract-level` options.
 
 ## What it does not do, and what to know
 
@@ -35,6 +35,8 @@ Options: `db` (an open Qeed handle; when given, the level does not close it), `n
 - **No key ordering tricks.** Order is Qeed's byte order over the encoded keys, which is what the Level contract asks for. Ranges and `seek()` compare the UTF-8 bytes of the keys, not JavaScript's UTF-16 code units, so a key above U+FFFF sorts where the store actually puts it. There is no seekable cursor underneath: an iterator materialises its keys when it is created, and `seek()` moves a position within that snapshot rather than skipping work.
 
 ## Changes
+
+**0.1.12** - `pageSize` now applies whether the level opens the handle or is given one. It was set only inside `_open`'s own-handle branch, so passing `db` left it undefined and every paging pass fell back to Qeed's default page size instead of the documented 10,000; the option is read in the constructor as well now.
 
 **0.1.11** - documentation and packaging only, no code change. The peer section now states what the manifest declares, `@na3san/qeed >=1.0.0 <2.0.0`, instead of the old 0.x range, and the development notes drop `--legacy-peer-deps` because a plain install resolves. The package ships its own TypeScript declarations and the MIT licence file.
 
