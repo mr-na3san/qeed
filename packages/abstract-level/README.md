@@ -36,6 +36,8 @@ Options: `db` (an open Qeed handle; when given, the level does not close it), `n
 
 ## Changes
 
+**0.1.11** - documentation and packaging only, no code change. The peer section now states what the manifest declares, `@na3san/qeed >=1.0.0 <2.0.0`, instead of the old 0.x range, and the development notes drop `--legacy-peer-deps` because a plain install resolves. The package ships its own TypeScript declarations and the MIT licence file.
+
 **0.1.10** - iteration and `clear()` page through the whole namespace instead of stopping at a fixed ceiling, so `clear()` cannot report success with rows still in the file. The page size is the `pageSize` option, 10,000 by default.
 
 **0.1.9** - six fixes found by attacking the published build. The manifest now declares the encoding the store keeps, so a Buffer value is refused with a clear error instead of coming back as the wrong type. Range filters let `gte` and `lte` win over `gt` and `lt`. `clear()` deletes no more than the limit it is given, counting from the end when the range is reversed. `seek()` inside a limited iterator moves over the whole range instead of the first page. `createIfMissing: false` refuses to create the file.
@@ -48,30 +50,34 @@ Options: `db` (an open Qeed handle; when given, the level does not close it), `n
 
 ## Peer dependencies
 
-`abstract-level ^3.1.1` and `@na3san/qeed >=0.22.0 <1.0.0`. The floor is `0.22.0` because that is the first version with the API this backend uses.
+`abstract-level ^3.1.1` and `@na3san/qeed >=1.0.0 <2.0.0`. The floor is `1.0.0`, the first stable Qeed, because that is the API this backend uses, and the range stops before `2.0.0` because Qeed's 1.x promise is what this package relies on.
 
-What that range means, honestly: this package is tested against the Qeed release it shipped with, and it uses only documented API. Any 0.x above the floor is expected to work, and the pairing that was actually tested is named in this README's release line. If a Qeed minor ever changed one of those methods, that would be a break in Qeed's own promise rather than something this range hides.
+What that range means, honestly: this package is tested against the Qeed release it shipped with, and it uses only documented API. Any 1.x above the floor is expected to work, and the pairing that was actually tested is named in this README's release line. If a Qeed minor ever changed one of those methods, that would be a break in Qeed's own promise rather than something this range hides.
 
 **This targets `abstract-level` 3.x.** The hooks it implements are the 3.x ones (`_open`, `_get`, `_put`, `_del`, `_batch`, `_clear`, `_iterator`, plus the synchronous `_getSync`). `abstract-level` 2.x has a different hook shape and is not claimed or tested here: on 2.x this package does not apply, and a 2.x backend would be a separate implementation rather than a compatibility shim.
+
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package is needed. `QeedLevel` is declared as an `AbstractLevel<string, string, string | Buffer>` with `QeedLevelOptions`, which is what the store keeps: text keys, and string or Buffer values.
 
 ## Development
 
 The tests drive the level directly with promises: no server and no `abstract-level` test suite vendored in.
 
 ```
-npm install --legacy-peer-deps
+npm install
 npm test
 ```
 
-`--legacy-peer-deps` is there because the peer range points at `@na3san/qeed ^0.22.0`, which is only satisfiable once that version is on the registry. Until then, link the local package instead:
+`@na3san/qeed` is a peer dependency and a dev dependency here, so a plain `npm install` resolves it from the registry: no `--legacy-peer-deps` and no local link are needed. To test against a checkout of Qeed instead, link it yourself:
 
 ```
-npm install --legacy-peer-deps
+npm install
 ln -s ../../ node_modules/@na3san/qeed
 npm test
 ```
 
-Without one of those, a fresh clone fails to resolve `@na3san/qeed` and every test errors at import. The suite is separate from the Qeed repository's own `npm test`, which runs only `test/*.test.js` at the repo root.
+The suite is separate from the Qeed repository's own `npm test`, which runs only `test/*.test.js` at the repo root.
 
 ## Publishing
 
