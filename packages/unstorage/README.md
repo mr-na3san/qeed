@@ -44,7 +44,13 @@ A ttl is enforced by the file rather than by a timer in the process, so a key th
 
 ## Changes
 
+**0.1.7** - packaging only, no code change. The package ships its own TypeScript declarations and the MIT licence file, and the manifest points at the declarations through `types` and the `exports` map.
+
 **0.1.6** - the ttl is read and reported in seconds, the unit unstorage uses in every driver and in its own types. A `ttl: 3600` now means an hour instead of 3.6 seconds, `getMeta` answers seconds, and the per-call ttl reaches the write.
+
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package is needed. The default export is typed as a driver factory over `QeedUnstorageOptions`, with the handle as its instance type.
 
 ## Tests
 
