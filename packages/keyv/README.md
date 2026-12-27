@@ -50,9 +50,15 @@ A ttl becomes Qeed's `ttl`, so expiry is enforced by the file rather than by a t
 
 ## Changes
 
+**0.1.6** - packaging only, no code change. The package ships its own TypeScript declarations and the MIT licence file, and the manifest points at the declarations through `types` and the `exports` map.
+
 **0.1.5** - the store no longer declares a `capabilities` getter, so Keyv 6 bridges it and prefixes keys per Keyv namespace: two Keyv instances over one store keep their own keys, and `clear()` on one leaves the other's alone. Expiry works through both shapes, the relative ttl Keyv's bridge sends and an absolute timestamp, and `setMany` reads the per-entry `ttl` Keyv sends so a batch with a ttl leaves no rows behind after the sweeper runs. A namespace containing `::` is refused, and a ttl that falls between the relative range and a real timestamp is a `RangeError` instead of a silent no-op. An `expires` already in the past deletes the key instead of writing a row that never expires.
 
 **0.1.4** - `setMany` takes the entry objects Keyv 6 sends as well as `[key, value]` pairs, honours each entry's expiry and writes in one transaction. Before, every `setMany` threw inside Keyv and nothing was stored.
+
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package is needed. `QeedKeyvStore` is declared with the methods it implements and the `[key, value]` or `{ key, value, ttl }` entries `setMany` accepts.
 
 ## Tests
 

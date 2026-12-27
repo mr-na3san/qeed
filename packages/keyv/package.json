@@ -1,6 +1,6 @@
 {
   "name": "@na3san/qeed-keyv",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A Keyv store backed by Qeed",
   "homepage": "https://mr-na3san.github.io/qeed-docs/",
   "repository": {
@@ -20,8 +20,10 @@
   },
   "type": "module",
   "main": "index.mjs",
+  "types": "index.d.ts",
   "exports": {
     ".": {
+      "types": "./index.d.ts",
       "import": "./index.mjs",
       "default": "./index.mjs"
     }
@@ -29,7 +31,9 @@
   "license": "MIT",
   "files": [
     "index.mjs",
-    "README.md"
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test test/*.test.js"
