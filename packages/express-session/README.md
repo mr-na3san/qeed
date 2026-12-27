@@ -19,6 +19,8 @@ app.use(session({
 
 ## Changes
 
+**0.1.10** - documentation and packaging only, no code change. The peer section now states what the manifest declares, `@na3san/qeed >=1.0.0 <2.0.0`, instead of the old 0.x range. The package ships its own TypeScript declarations and the MIT licence file.
+
 **0.1.9** - `all()` and `clear()` page through the namespace instead of stopping at a fixed ceiling. The page size is the `pageSize` option, 10,000 by default.
 
 **0.1.8** - a real express-session `Session` is stored again. The store copies the session into a plain object and keeps the cookie expiry, instead of handing the store a class instance it refuses.
@@ -58,9 +60,13 @@ Options: `db` (required, an open Qeed handle), `namespace` (default `sessions`),
 
 ## Peer dependencies
 
-`express-session >= 1.17` and `@na3san/qeed >=0.22.0 <1.0.0`. The floor is `0.22.0` because that is the first version with the API this store uses (`expiring`, `count`, `touch` with a namespace, `entries`).
+`express-session >= 1.17` and `@na3san/qeed >=1.0.0 <2.0.0`. The floor is `1.0.0`, the first stable Qeed, because that is the API this store uses (`expiring`, `count`, `touch` with a namespace, `entries`), and the range stops before `2.0.0` because Qeed's 1.x promise is what this package relies on.
 
-What that range means, honestly: this package is tested against the Qeed release it shipped with, and it uses only documented API. Any 0.x above the floor is expected to work, and the pairing that was actually tested is named in this README's release line. If a Qeed minor ever changed one of those methods, that would be a break in Qeed's own promise rather than something this range hides.
+What that range means, honestly: this package is tested against the Qeed release it shipped with, and it uses only documented API. Any 1.x above the floor is expected to work, and the pairing that was actually tested is named in this README's release line. If a Qeed minor ever changed one of those methods, that would be a break in Qeed's own promise rather than something this range hides.
+
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package of its own is needed. `QeedSessionStore` extends the `Store` type from `express-session`, which means TypeScript users need `@types/express-session` installed: it is what types `express-session` itself, so a TypeScript project using the middleware already has it. With it, the store drops into `session({ store })` with no cast.
 
 ## Tests
 
