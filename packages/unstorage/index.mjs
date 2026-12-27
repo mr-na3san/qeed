@@ -1,5 +1,3 @@
-import { defineDriver } from 'unstorage';
-
 const DRIVER_NAME = 'qeed';
 const DEFAULT_NAMESPACE = 'unstorage';
 
@@ -14,7 +12,7 @@ const assertKey = (key) => {
   return key;
 };
 
-export default defineDriver((options = {}) => {
+const qeedDriver = (options = {}) => {
   assertHandle(options.db);
   const db = options.db;
   const namespace = options.namespace === undefined ? DEFAULT_NAMESPACE : String(options.namespace);
@@ -70,4 +68,6 @@ export default defineDriver((options = {}) => {
       return undefined;
     }
   };
-});
+};
+
+export default qeedDriver;

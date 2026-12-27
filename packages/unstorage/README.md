@@ -6,6 +6,8 @@ An [unstorage](https://github.com/unjs/unstorage) driver backed by [Qeed](https:
 npm install @na3san/qeed-unstorage unstorage @na3san/qeed
 ```
 
+npm's `latest` tag for `unstorage` is `2.0.0-beta.0`. The driver imports nothing from `unstorage`, so it runs on both 1.x and 2.x, and the peer range accepts both: that install line produces a working package whichever of the two it resolves.
+
 ```js
 import { createStorage } from 'unstorage';
 import Qeed from '@na3san/qeed';
@@ -20,7 +22,7 @@ await storage.getItem('user:1');
 
 ## What it is
 
-The driver implements the unstorage driver contract: `hasItem`, `getItem`, `getItemRaw`, `setItem`, `setItemRaw`, `removeItem`, `getKeys`, `getMeta`, `clear` and `dispose`, plus `getInstance()` returning the handle. It is built with `defineDriver`, so unstorage accepts it anywhere a built-in driver goes, including inside `mount()`.
+The driver implements the unstorage driver contract: `hasItem`, `getItem`, `getItemRaw`, `setItem`, `setItemRaw`, `removeItem`, `getKeys`, `getMeta`, `clear` and `dispose`, plus `getInstance()` returning the handle. It is a plain driver factory, the shape `defineDriver` returns, so unstorage accepts it anywhere a built-in driver goes, including inside `mount()`, on both 1.x and 2.x.
 
 The options are:
 
@@ -43,6 +45,8 @@ A ttl is enforced by the file rather than by a timer in the process, so a key th
 - The driver does not implement unstorage's watch support, so `storage.watch()` reports changes through unstorage's own polling rather than from the file.
 
 ## Changes
+
+**0.1.8** - the driver no longer imports `defineDriver` from `unstorage`. unstorage 2 dropped that export, so on 2.0.0-beta.0, which is what npm's `latest` tag installs, the import failed at load time with `does not provide an export named 'defineDriver'`. The factory is now a plain function, which both versions accept, and the peer range is `^1.0.0 || >=2.0.0-beta.0`. The suite runs against unstorage 1.17.6 and 2.0.0-beta.0.
 
 **0.1.7** - packaging only, no code change. The package ships its own TypeScript declarations and the MIT licence file, and the manifest points at the declarations through `types` and the `exports` map.
 
