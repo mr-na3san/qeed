@@ -44,6 +44,7 @@ const {
   ServerError
 } = require('./core/errors');
 const fileLock = require('./core/filelock');
+const { assertSupportedNode } = require('./core/engine');
 const { normalizeOptions: optionsObject } = require('./core/validator');
 const { Views } = require('./managers/views');
 const { Redactor } = require('./core/redact');
@@ -286,6 +287,7 @@ function normalizeOptions(options) {
 class Qeed {
 
   constructor(file = ':memory:', options = {}) {
+    assertSupportedNode();
     options = optionsObject(options, 'constructor');
     if (file !== null && typeof file === 'object') {
       options = file;

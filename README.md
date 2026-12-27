@@ -25,7 +25,7 @@ npm install @na3san/qeed
 
 That also installs the `qeed` command, which reads, writes, verifies and repairs a database from a shell.
 
-Requires Node.js 22 or newer. The only runtime dependency is `better-sqlite3` 13, which is built on N-API, so one prebuilt binary works across Node versions and platforms.
+Requires Node.js 22 or newer. The only runtime dependency is `better-sqlite3` 13, which is built on N-API, so one prebuilt binary works across Node versions and platforms. On an older Node.js, opening a database throws a `ValidationError` that names the requirement, rather than reaching the native binding and crashing the process.
 
 ## Quick start
 
@@ -771,7 +771,7 @@ Both are counts only: no key names and no values, which is what makes a bundle s
 
 ```js
 db.health();
-// { ok: true, version: '1.0.1', namespace: 'default', file: 'app.sqlite',
+// { ok: true, version: '1.0.2', namespace: 'default', file: 'app.sqlite',
 //   space: { pageSize: 4096, pages: 42, freePages: 0, fragmentation: 0 },
 //   checks: [ { name: 'quick_check', ok: true, detail: 'ok' },
 //             { name: 'readable', ok: true, detail: '1200 keys' } ],
@@ -921,7 +921,7 @@ qeed maintain app.sqlite --every 86400000 --json
 const db = new Qeed('app.sqlite', { openRecord: true });
 db.openRecord();
 // { count: 1, firstOpenedAt: 1797859872315, lastOpenedAt: 1797859872315,
-//   lastOpenedBy: { pid: 1008, version: '1.0.1', node: 'v22.24.0' } }
+//   lastOpenedBy: { pid: 1008, version: '1.0.2', node: 'v22.24.0' } }
 ```
 
 Records each open of the file in `qeed_meta` when the handle was created with `openRecord: true`: a count, the first and last open as epoch milliseconds, and the pid, Qeed version and Node version that opened it last. A handle without the option still reads the record, so a service can ask "was this file opened since the last deploy" without keeping a log of its own.
@@ -1960,7 +1960,7 @@ useOldOption();                 // warns once, on stderr
 Qeed.deprecations();            // [{ name, message, count, warned }]
 ```
 
-`QEED_SUPPRESS_DEPRECATIONS=1` silences the warning and keeps the count. Nothing in Qeed itself is deprecated in 1.0.1; the channel exists so the first deprecation has somewhere to go.
+`QEED_SUPPRESS_DEPRECATIONS=1` silences the warning and keeps the count. Nothing in Qeed itself is deprecated in 1.0.2; the channel exists so the first deprecation has somewhere to go.
 
 ## A project to start from
 

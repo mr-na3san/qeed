@@ -3,6 +3,7 @@
 const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 const { QeedError, ServerError, ValidationError } = require('../core/errors');
+const { assertSupportedNode } = require('../core/engine');
 
 const ERROR_CLASSES = {
   QEED_INVALID_KEY: 'InvalidKeyError',
@@ -42,6 +43,7 @@ const OPERATIONS = [
 class QeedWorker {
 
   constructor(file, options = {}) {
+    assertSupportedNode();
     if (typeof file !== 'string' || file.length === 0) {
       throw new ValidationError('QeedWorker needs a database file');
     }

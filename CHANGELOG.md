@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+### Fixed
+
+- `@na3san/qeed/worker` ships its own declarations, `types/worker.d.ts`, and the export map points at them. `import { QeedWorker } from '@na3san/qeed/worker'` compiles under strict TypeScript; before, that subpath resolved to `types/index.d.ts`, which declares the handle and has no `QeedWorker`, so the import failed to compile while working at runtime.
+- Opening a database on Node.js older than 22 throws a `ValidationError` naming the requirement instead of reaching better-sqlite3's native binding, which crashes the process on those versions with no message. The check runs in the `Qeed` constructor and in the `QeedWorker` constructor, so both report it.
+
+The schema is still version 3. Nothing changed on Node.js 22 and newer.
+
 ## 1.0.1
 
 No library code changed in this release. The schema is still version 3.
