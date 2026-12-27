@@ -42,14 +42,18 @@ Each line pino writes becomes one row in a namespace, keyed `log:<time>:<sequenc
 
 A line that is not JSON is kept as `{ msg: line }` rather than dropped, so a stray write is still visible.
 
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package is needed: `createTransport`, `createStream` and `createWriter` are typed, with the options they accept and the writer they return.
+
 ## Querying what was logged
 
-The rows are ordinary values, so the builder reads them:
+The rows land in the `logs` namespace, so a handle opened on the same file reads them by naming that namespace, or by opening the handle with it: `new Qeed('logs.qeed', { namespace: 'logs' })`. Without it the builder reads the handle's own namespace, which is `default`, and finds nothing.
 
 ```js
-db.query().where('level', 'gte', 40).limit(20).get();          // warnings and errors
-db.query().where('err.message', 'contains', 'timeout').get();  // one failure mode
-db.keys({ namespace: 'logs', prefix: 'log:01798' });           // one time range
+db.query({ namespace: 'logs' }).where('level', 'gte', 40).limit(20).get();          // warnings and errors
+db.query({ namespace: 'logs' }).where('err.message', 'contains', 'timeout').get();  // one failure mode
+db.keys({ namespace: 'logs', prefix: 'log:01798' });                                // one time range
 ```
 
 ## The honest limits
@@ -60,6 +64,8 @@ db.keys({ namespace: 'logs', prefix: 'log:01798' });           // one time range
 - `flushSync` is a no-op, because every write is already committed when `write` returns.
 
 ## Changes
+
+**0.1.6** - documentation and packaging only, no code change. The query examples name the `logs` namespace the transport writes into, so they return the rows they claim instead of reading the handle's `default` namespace and finding nothing. The package ships its own TypeScript declarations and the MIT licence file.
 
 **0.1.5** - a line split across two chunks is held until its newline arrives, including a multi-byte character split across chunks, and a trailing line is written when the stream closes.
 
