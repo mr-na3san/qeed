@@ -89,6 +89,7 @@ export class QeedKeyvStore {
       }
       throw new TypeError(shape);
     });
+    const written = new Array(rows.length).fill(true);
     this.db.transaction(() => {
       for (const [key, value, entryExpires] of rows) {
         if (this.#ttlFor(entryExpires) === null) {
@@ -98,7 +99,7 @@ export class QeedKeyvStore {
         this.db.set(key, value, this.#writeOptions(entryExpires));
       }
     });
-    return true;
+    return written;
   }
 
   async delete(key) {

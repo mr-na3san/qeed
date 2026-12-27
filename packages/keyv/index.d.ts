@@ -16,7 +16,7 @@ export class QeedKeyvStore {
   get(key: string): Promise<unknown>;
   getMany(keys: string[]): Promise<unknown[]>;
   set(key: string, value: unknown, expires?: number | null): Promise<true>;
-  setMany(entries: KeyvEntryInput[], expires?: number | null): Promise<true>;
+  setMany(entries: KeyvEntryInput[], expires?: number | null): Promise<boolean[]>;
   delete(key: string): Promise<boolean>;
   deleteMany(keys: string[]): Promise<number>;
   has(key: string): Promise<boolean>;
