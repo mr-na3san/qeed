@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+No library code changed in this release. The schema is still version 3.
+
+### Fixed
+
+- `types/index.d.ts` declares `use(plugin)` and `plugins()`, which the handle has had since 0.3.0 and the types never described, and the `Qeed.Plugin` shape they take: a `name` and an `install(handle)` function.
+- The README's compatibility section no longer says Qeed is 0.x. It states the 1.x promise the 1.0.0 changelog made.
+
 ## 1.0.0
 
 The first stable release. The API, the file format and the behaviour are what 0.39.7 shipped.

@@ -771,7 +771,7 @@ Both are counts only: no key names and no values, which is what makes a bundle s
 
 ```js
 db.health();
-// { ok: true, version: '1.0.0', namespace: 'default', file: 'app.sqlite',
+// { ok: true, version: '1.0.1', namespace: 'default', file: 'app.sqlite',
 //   space: { pageSize: 4096, pages: 42, freePages: 0, fragmentation: 0 },
 //   checks: [ { name: 'quick_check', ok: true, detail: 'ok' },
 //             { name: 'readable', ok: true, detail: '1200 keys' } ],
@@ -921,7 +921,7 @@ qeed maintain app.sqlite --every 86400000 --json
 const db = new Qeed('app.sqlite', { openRecord: true });
 db.openRecord();
 // { count: 1, firstOpenedAt: 1797859872315, lastOpenedAt: 1797859872315,
-//   lastOpenedBy: { pid: 1008, version: '1.0.0', node: 'v22.24.0' } }
+//   lastOpenedBy: { pid: 1008, version: '1.0.1', node: 'v22.24.0' } }
 ```
 
 Records each open of the file in `qeed_meta` when the handle was created with `openRecord: true`: a count, the first and last open as epoch milliseconds, and the pid, Qeed version and Node version that opened it last. A handle without the option still reads the record, so a service can ask "was this file opened since the last deploy" without keeping a log of its own.
@@ -1800,13 +1800,13 @@ Every code, what it means, and the status the HTTP server answers with:
 
 ## Compatibility
 
-Qeed is 0.x. What a release can do to you:
+Qeed is 1.x. What a release can do to you:
 
-- Within 0.x, documented API is not removed.
+- Within 1.x, documented API is not removed.
 - Behaviour changes only where the previous behaviour was wrong.
 - Each such change is listed under a `Changed` heading, with what it was and why.
 
-Anything outside those three points can change in a minor release. The schema version, stated with each release, tells you when a file written by an older version needs migrating.
+The public surface is the methods on a handle, the `@na3san/qeed/*` subpaths, the `qeed` command and the option keys the tables accept: a change to any of them is a major version. Anything outside those points can change in a minor release. The schema stays version 3, so a file written by 0.3.0 opens here with no migration and a file written here opens in 0.3.0; the schema version stated with each release tells you when a file written by an older version needs migrating.
 
 ## Security
 
@@ -1960,7 +1960,7 @@ useOldOption();                 // warns once, on stderr
 Qeed.deprecations();            // [{ name, message, count, warned }]
 ```
 
-`QEED_SUPPRESS_DEPRECATIONS=1` silences the warning and keeps the count. Nothing in Qeed itself is deprecated in 1.0.0; the channel exists so the first deprecation has somewhere to go.
+`QEED_SUPPRESS_DEPRECATIONS=1` silences the warning and keeps the count. Nothing in Qeed itself is deprecated in 1.0.1; the channel exists so the first deprecation has somewhere to go.
 
 ## A project to start from
 

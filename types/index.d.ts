@@ -66,6 +66,12 @@ declare namespace Qeed {
     namespace?: string;
   }
 
+  /** A plugin registered with use(). The name must be unique on a handle, and install receives the handle once, when the plugin is registered. */
+  interface Plugin {
+    name: string;
+    install(handle: Qeed): void;
+  }
+
   interface DeleteOptions extends ReadOptions {
     secure?: boolean;
     cascade?: boolean;
@@ -1443,6 +1449,10 @@ declare class Qeed {
   keySchemas(): string[];
   removeSchema(pattern: string): boolean;
   validate(key: string, value: unknown, options?: Qeed.ReadOptions): boolean;
+  /** Runs plugin.install(handle) once, immediately, and records plugin.name. Throws a ValidationError when the plugin has no name or no install function, and a QeedError with code QEED_EXISTS when the name is already installed. Nothing is written to the file: a plugin is per handle and is registered again on a new one. */
+  use(plugin: Qeed.Plugin): this;
+  /** The names installed on this handle, in the order they were installed. */
+  plugins(): string[];
   watchShared(pattern: string, listener: (entry: Qeed.ChangeEntry) => void, options?: { interval?: number; since?: number; namespace?: string }): Qeed.Unwatch;
   liveQuery(source: (() => unknown) | { get(): unknown }, listener: (result: unknown, previous: unknown) => void, options?: { poll?: number; immediate?: boolean }): { stop(): void; refresh(): void };
   listen(options?: Qeed.ServerOptions): Qeed.ServerHandle;
